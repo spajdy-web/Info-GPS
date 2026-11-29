@@ -1,14 +1,83 @@
-<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.2</title><link rel="stylesheet" href="./viadeck-companies.css"></head><body>
-<header><div class="brand"><div class="kicker">VIADECK · COMPANY BETA</div><h1>Spoločnosti</h1></div><a class="outline" href="./index.html">← ViaDeck</a></header>
-<main><div id="status" class="notice">Overujem prihlásenie a oprávnenia…</div>
-<section id="authbox" class="card" hidden><h2>Prihlásiť sa</h2><p>Správa spoločností vyžaduje Google účet. Použi ten istý účet ako vo ViaDecku.</p><button id="login">Prihlásiť cez Google</button></section>
-<section id="joinbox" class="card" hidden><h2>Pozvánka do spoločnosti</h2><div id="joinInfo"></div><button id="acceptInvite">Prijať pozvánku</button><button id="cancelInvite" class="outline">Zrušiť</button></section>
-<section id="hub" hidden><section class="card"><div class="titleline"><h2>Moje spoločnosti</h2><span id="signedEmail" class="muted"></span></div><div id="companiesList" class="tiles"></div><p class="muted small">Ak patríš do viacerých spoločností, vyber tú, v ktorej práve pracuješ. Výber spoločnosti otvorí jej vlastný pracovný priestor. Súkromné dáta zostávajú oddelené.</p></section>
-<section id="companyArea" class="card" hidden><div class="titleline"><h2 id="companyTitle"></h2><span id="companyRole" class="pill"></span></div><div class="tiles" id="companyLinks"></div><div id="companyAdmin" hidden>
-<h3>Správa ľudí a rolí</h3><div id="memberList" class="items"></div>
-<div class="subcard"><h3>Pozvať človeka</h3><div class="cols"><label>E-mail Google účtu<input id="inviteEmail" type="email" autocomplete="off" placeholder="niekto@gmail.com"></label><label>Rola<select id="inviteRole"><option value="driver">Vodič</option><option value="planner">Plánovač</option><option value="dispatcher">Dispečer</option><option value="owner">Vlastník spoločnosti</option></select></label></div><button id="inviteCreate">Vytvoriť pozvánku</button><p class="muted small">ViaDeck e-mail neposiela. Odkaz po vytvorení skopíruj a pošli pozvanému.</p><div id="inviteOutput"></div></div>
-<div class="subcard"><h3>Pripravené firemné dáta</h3><p class="muted small">Firemné zastávky, trasy a služby sa načítavajú do zvoleného pracovného priestoru ViaDecku.</p><div class="actions"><button id="exportCompany" class="outline">Exportovať JSON</button><label class="upload outline">Importovať JSON<input type="file" id="importCompany" accept=".json,application/json" hidden></label></div><div id="catalogCount" class="muted small"></div></div>
-</div></section></section>
-<section id="platformArea" class="card" hidden><h2>Superadmin · ViaDeck</h2><p class="muted small">Tu môžeš založiť spoločnosť a pozvať jej prvého vlastníka. Firemné údaje sú oddelené od súkromných a globálnych dát.</p><div class="cols"><label>Názov spoločnosti<input id="newCompanyName" maxlength="90" placeholder="Napr. MiniMovers Transport"></label><label>E-mail prvého vlastníka<input id="newCompanyOwner" type="email" placeholder="majitel@gmail.com"></label></div><button id="newCompanyCreate">Vytvoriť spoločnosť</button><div id="platformResult"></div><h3>Registrované spoločnosti</h3><div id="platformCompanies" class="items"></div></section>
-<footer>ViaDeck · BETA 0.8.0 · Pracovné priestory sa načítavajú podľa aktuálneho výberu.</footer></main>
-<script src="./viadeck-companies.js?v=0.8.1"></script></body></html>
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.3 BETA</title>
+<link rel="stylesheet" href="./viadeck-companies.css?v=0.8.3">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div><div class="eyebrow">VIADECK · ORGANIZÁCIE</div><h1>Spoločnosti <span class="h1-en">/ Companies</span></h1></div>
+    <nav class="header-actions" aria-label="Navigácia">
+      <button id="openCreate" type="button" class="primary" hidden>＋ Nová spoločnosť</button>
+      <span class="signed-user" id="signedUser" title="Prebieha overenie účtu" aria-live="polite"><span class="online-dot checking" id="authDot"></span><span id="signedEmail">Overujem účet…</span></span>
+      <a class="button secondary" href="./index.html">← ViaDeck</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div id="status" class="notice" role="status">Overujem prihlásenie a prístupové práva…</div>
+  <section id="authbox" class="card" hidden><h2>Prihlásenie</h2><p class="muted">Na správu spoločností sa prihlás overeným Google účtom.</p><button id="login" class="primary">Prihlásiť cez Google</button></section>
+  <section id="joinbox" class="card join" hidden>
+    <div class="eyebrow">POZVÁNKA</div><h2>Pripojiť sa k spoločnosti</h2><div id="joinInfo"></div>
+    <div class="actions"><button id="acceptInvite" class="primary">Prijať pozvánku</button><button id="cancelInvite" class="secondary">Zrušiť</button></div>
+  </section>
+  <div id="hub" hidden>
+    <section class="card search-panel" id="searchSection">
+      <div class="topline"><div><h2>Vyhľadávanie</h2><p class="muted small">Hľadaj podľa názvu, šesťmiestneho ID, vlastníka alebo jeho e-mailu.</p></div><div class="actions"><button id="refresh" class="secondary small-button">Obnoviť</button><button id="importOpen" class="secondary small-button" hidden>Import spoločnosti · JSON</button></div></div>
+      <div class="search-row"><label class="search-field"><span class="sr-only">Hľadať spoločnosť</span><input id="companySearch" type="search" autocomplete="off" placeholder="Názov / ID / vlastník / e-mail…"></label><label class="status-select"><span class="sr-only">Filtrovať stav spoločnosti</span><select id="statusFilter"><option value="active">Aktívne a čakajúce</option><option value="all">Všetky</option><option value="suspended">Archivované</option></select></label></div>
+    </section>
+    <details class="card collapsible" id="mySection" open>
+      <summary><span>Moje spoločnosti <span class="counter" id="myCount">0</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
+      <p class="muted small">Iba spoločnosti, kde si skutočným členom. Vstupuješ s pridelenou rolou, nie s právami Superadmina.</p>
+      <div id="myCompanies" class="company-list"></div>
+    </details>
+    <section class="card" id="allSection" hidden>
+      <div class="topline"><div><h2>Všetky spoločnosti <span class="counter" id="allCount">0</span></h2><p class="muted small">Nad-správa Superadmina: vlastníci, archivácia, odstránenie.</p></div></div>
+      <div id="allCompanies" class="company-list"></div>
+    </section>
+    <section class="card" id="manageSection" hidden>
+      <div class="topline"><div><div class="eyebrow" id="manageMode"></div><h2 id="manageTitle">Správa spoločnosti</h2><p id="manageInfo" class="muted small"></p></div><button id="manageClose" class="secondary small-button">× Zavrieť správu</button></div>
+      <div class="manage-toolbar"><button id="inviteMemberOpen" class="primary">＋ Pridať osobu</button><a id="manageViaDeck" class="button secondary" href="./index.html">Otvoriť ViaDeck</a><button id="exportCompany" class="secondary">Export JSON</button><label class="button secondary file-label">Import dát<input id="importCatalog" type="file" accept=".json,application/json" hidden></label></div>
+      <details class="sub-panel" open><summary>Členovia <span id="memberCount" class="counter">0</span></summary>
+        <div class="search-row"><input id="memberSearch" type="search" placeholder="Meno / e-mail / číslo vodiča / UID…"><select id="memberRoleFilter"><option value="">Všetky roly</option><option value="owner">Vlastníci</option><option value="driver">Vodiči</option><option value="planner">Plánovači</option><option value="dispatcher">Dispečeri</option></select></div>
+        <div id="members" class="member-list"></div>
+      </details>
+      <div class="sub-panel"><h3>Firemná knižnica</h3><div id="catalogCount" class="muted"></div><p class="muted small">Firemné zastávky, trasy a služby sú oddelené od osobných. Vodič ich môže používať, nie upravovať.</p></div>
+    </section>
+  </div>
+</main>
+<dialog id="createDialog" class="modal" aria-labelledby="createTitle"><form id="createForm">
+  <div class="modal-head"><h2 id="createTitle">Nová spoločnosť</h2><button class="icon-close" type="button" data-close="createDialog" aria-label="Zavrieť">×</button></div>
+  <label>Názov spoločnosti<input id="newCompanyName" maxlength="90" required minlength="2" placeholder="Napr. Travelisio" autocomplete="organization"></label>
+  <label>E-mail vlastníka<input id="newCompanyOwner" type="email" maxlength="180" required placeholder="majitel@gmail.com" autocomplete="email"></label>
+  <p class="muted small">Po vytvorení sa uloží pozvánka platná 7 dní. Kým ju vlastník neprijme, spoločnosť bude označená ako „Čaká na vlastníka“.</p>
+  <div class="actions modal-actions"><button class="primary" id="createSubmit" type="submit">Vytvoriť a pozvať vlastníka</button><button class="secondary" type="button" data-close="createDialog">Zrušiť</button></div>
+  <div id="createResult" class="result" role="status"></div>
+</form></dialog>
+<dialog id="ownerDialog" class="modal" aria-labelledby="ownerTitle"><form id="ownerForm">
+  <div class="modal-head"><h2 id="ownerTitle">Priradiť vlastníka</h2><button class="icon-close" type="button" data-close="ownerDialog" aria-label="Zavrieť">×</button></div>
+  <p id="ownerTarget" class="muted small"></p>
+  <label>Google e-mail budúceho vlastníka<input id="ownerEmail" type="email" maxlength="180" required placeholder="majitel@gmail.com"></label>
+  <p class="muted small">Pozvánka platí 7 dní. Existujúci vlastníci zostanú zachovaní.</p>
+  <div class="actions modal-actions"><button class="primary" id="ownerSubmit" type="submit">Odoslať pozvánku</button><button class="secondary" type="button" data-close="ownerDialog">Zrušiť</button></div>
+  <div id="ownerResult" class="result" role="status"></div>
+</form></dialog>
+<dialog id="memberDialog" class="modal" aria-labelledby="memberTitle"><form id="memberForm">
+  <div class="modal-head"><h2 id="memberTitle">Pridať osobu</h2><button class="icon-close" type="button" data-close="memberDialog" aria-label="Zavrieť">×</button></div>
+  <label>Google e-mail<input id="memberEmail" type="email" maxlength="180" required placeholder="vodic@gmail.com"></label>
+  <label>Rola<select id="inviteRole"><option value="driver">Vodič</option><option value="planner">Plánovač</option><option value="dispatcher">Dispečer</option><option value="owner">Vlastník</option></select></label>
+  <p class="muted small">Vodič má k firemným zastávkam, trasám a službám prístup iba na čítanie. Pozvánka platí 7 dní.</p>
+  <div class="actions modal-actions"><button id="memberSubmit" class="primary" type="submit">Vytvoriť pozvánku</button><button class="secondary" type="button" data-close="memberDialog">Zrušiť</button></div>
+  <div id="memberResult" class="result" role="status"></div>
+</form></dialog>
+<dialog id="importDialog" class="modal" aria-labelledby="importTitle"><form id="importForm">
+  <div class="modal-head"><h2 id="importTitle">Import spoločnosti</h2><button class="icon-close" type="button" data-close="importDialog" aria-label="Zavrieť">×</button></div>
+  <label>JSON archív spoločnosti<input id="importFile" type="file" accept=".json,application/json" required></label>
+  <label>E-mail nového vlastníka<input id="importOwner" type="email" maxlength="180" required placeholder="majitel@gmail.com"></label>
+  <p class="muted small">Import vytvorí novú spoločnosť s novým ID a jej knižnicu. Staré členstvá sa neprenášajú.</p>
+  <div class="actions modal-actions"><button class="primary" id="importSubmit" type="submit">Importovať</button><button class="secondary" type="button" data-close="importDialog">Zrušiť</button></div><div id="importResult" class="result"></div>
+</form></dialog>
+<script src="./viadeck-companies.js?v=0.8.3"></script>
+</body></html>
