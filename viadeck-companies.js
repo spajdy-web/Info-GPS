@@ -17,7 +17,7 @@ function sixDigit(){const arr=new Uint32Array(1);crypto.getRandomValues(arr);ret
 function emailOk(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&email.length<=180;}
 function userRole(member){return ROLE[member?.role]||'—';}
 function currentCompany(){return state.company;}
-function authorized(member,role){return state.superadmin||member?.role==='owner'||member?.role===role;}
+function authorized(member,role){return member?.role==='owner'||member?.role===role;}
 function roleAllowed(member,role){return member?.role==='owner'||member?.role===role;}
 function mkAction(text,callback,css='outline'){const b=n('button',text,css);b.type='button';b.onclick=()=>run(b,callback);return b;}
 async function onUser(user){state.user=user;$('authbox').hidden=!!user;$('hub').hidden=!user;$('companyArea').hidden=true;$('platformArea').hidden=true;
@@ -113,7 +113,7 @@ async function refreshPlatform(){if(!state.superadmin)return;const snap=await st
 async function renderMembers(){const snap=await companyRef(state.companyId).child('members').once('value');const all=snap.val()||{};const host=$('memberList');host.replaceChildren();if(!Object.keys(all).length)host.append(n('p','Zatiaľ žiadni pripojení členovia.','muted'));
  for(const [uid,m] of Object.entries(all)){const item=n('div','','item'),meta=n('div','','meta'),controls=n('div','','controls');meta.append(n('strong',m.displayName||m.email||uid),n('small',(m.email||'')+' · '+uid.slice(0,10)+'…'),n('small','Číslo vodiča: '+(m.driverNumber||'—')));const role=document.createElement('select');for(const [val,label] of Object.entries(ROLE))role.add(new Option(label,val));role.value=m.role||'driver';role.disabled=uid===state.user.uid&&m.role==='owner';role.onchange=()=>run(role,async()=>{await companyRef(state.companyId).child('members/'+uid+'/role').set(role.value);await renderMembers();});
  const status=document.createElement('select');for(const [val,label] of [['active','Aktívny'],['suspended','Pozastavený']])status.add(new Option(label,val));status.value=m.status;status.disabled=uid===state.user.uid&&m.role==='owner';status.onchange=()=>run(status,async()=>{await companyRef(state.companyId).child('members/'+uid+'/status').set(status.value);await renderMembers();});
- controls.append(role,status);if(m.role==='driver'){for(const k of KINDS){const label=n('label',' '+({stops:'Zastávky',routes:'Trasy',services:'Služby'}[k]),'small');const cb=document.createElement('input');cb.type='checkbox';cb.style.width='auto';cb.checked=m.permissions?.[k]===true;cb.onchange=()=>run(cb,async()=>{await companyRef(state.companyId).child('members/'+uid+'/permissions/'+k).set(cb.checked);});label.prepend(cb);controls.append(label);}}
+ controls.append(role,status);if(m.role==='driver')controls.append(n('small','Vodič má prístup iba na čítanie spoločných zastávok, trás a služieb.','muted'));
  if(!m.driverNumber){controls.append(mkAction('Prideliť číslo vodiča',()=>assignDriverNumber(uid)));}
  item.append(meta,controls);host.append(item);}}
 async function assignDriverNumber(uid){if(!authorized(state.member,'owner'))throw Error('Nedostatočné oprávnenie.');const check=await companyRef(state.companyId).child('members/'+uid).once('value');if(!check.exists()||check.val().status!=='active')throw Error('Používateľ nie je aktívny člen.');if(check.val().driverNumber)return;

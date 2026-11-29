@@ -44,6 +44,7 @@ for(const entry of [{type:'personal',name:'Moje súkromné'},...(api.companyMemb
  btn.onclick=()=>changeWorkspace(entry);choices.append(btn);
 }
 const tools=dialog.querySelector('#vdWorkspaceTools');
+if(api.platformOwner){const platform=document.createElement('a');platform.href='./viadeck-platform.html';platform.textContent='🛡 Správa platformy ViaDeck';tools.append(platform);}
 const manage=document.createElement('a');manage.href='./viadeck-companies.html'+(ws.type==='company'?'?company='+encodeURIComponent(ws.id):'');manage.textContent='⚙ Správa spoločností a členov';tools.append(manage);
 if(ws.type==='company'&&Object.values(api.canEditCatalog||{}).some(Boolean)){
  const text=document.createElement('p');text.textContent='Zverejnené položky budú dostupné členom firmy. Osobné položky sa inak nikomu nezdieľajú.';tools.append(text);

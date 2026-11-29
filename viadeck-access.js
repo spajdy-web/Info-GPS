@@ -88,7 +88,7 @@ function cloudRoot(){return workspaceIsCompany()?'companies/'+activeWorkspace.id
 function sharedDataPath(){return workspaceIsCompany()?'companies/'+activeWorkspace.id+'/catalog':'shared';}
 function workspaceCanEdit(kind){
  if(!workspaceIsCompany())return !!window.VD_ACCESS?.owner;
- return activeWorkspace.role==='owner'||activeWorkspace.role==='planner'||(activeWorkspace.role==='driver'&&activeWorkspace.permissions?.[kind]===true);
+ return activeWorkspace.role==='owner'||activeWorkspace.role==='planner';
 }
 async function readCompanyMemberships(user){
  let ids;
@@ -380,10 +380,10 @@ function launchCore(){
  const actions=document.querySelector('.wrap > header .head-actions');
  if(actions)actions.prepend(toolbar);else document.querySelector('.wrap > header')?.append(toolbar);
  installSharedEditorSave();
- document.title='ViaDeck · 0.8.1'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
+ document.title='ViaDeck · 0.8.2'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
  handleAdminStopLink();
  const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.1';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
- const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.1';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
+ const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.2';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
 }
 async function proceed(user){
  if(!isGoogle(user)){ui('Nepodporované prihlásenie','ViaDeck vyžaduje overený Google účet.',[{label:'Odhlásiť sa',run:googleSignOut}]);return;}
