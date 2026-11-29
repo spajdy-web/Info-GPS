@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const access=window.VD_ACCESS;
 if(!access?.app||!access?.uid||!window.firebase?.database){console.warn('[ViaDeck Panel] Prihlásený používateľ alebo Firebase chýba.');return;}
 const db=window.firebase.database(access.app);
-const KEY='viadeck-panel-channel-v072-'+access.uid;
+const KEY='viadeck-panel-channel-v072-'+access.uid+(access.workspace?.type==='company'?'-'+access.workspace.id:'');
 const SERVER=window.firebase.database.ServerValue.TIMESTAMP;
 const TTL=12*3600*1000,HEARTBEAT=15000;
 const ID_PATTERN=/^[0-9a-f]{32}$/;

@@ -79,6 +79,69 @@ function isGoogle(user){return !!user?.providerData?.some(p=>p.providerId==='goo
 async function googleSignIn(){try{notice('Otváram prihlásenie Google…');await auth.signInWithPopup(new window.firebase.auth.GoogleAuthProvider());}catch(e){notice('Prihlásenie sa nepodarilo: '+(e?.message||String(e))+'\nSkontroluj povolenú doménu spajdy-web.github.io vo Firebase Authentication → Settings → Authorized domains.');}}
 async function googleSignOut(){document.body.classList.add('vd-access-locked');appRoot.hidden=false;await auth.signOut();location.reload();}
 function cacheKey(uid){return 'vd060-access-cache-'+uid;}
+
+// ViaDeck Workspaces: personal library plus company memberships. Never rely on UI alone for access.
+let legacyAccessGranted=false;
+let activeWorkspace={type:'personal',id:'',name:'Moje súkromné',role:'personal',permissions:{}};
+function workspaceIsCompany(){return activeWorkspace.type==='company';}
+function cloudRoot(){return workspaceIsCompany()?'companies/'+activeWorkspace.id+'/personalData/'+activeUid:'userData/'+activeUid;}
+function sharedDataPath(){return workspaceIsCompany()?'companies/'+activeWorkspace.id+'/catalog':'shared';}
+function workspaceCanEdit(kind){
+ if(!workspaceIsCompany())return !!window.VD_ACCESS?.owner;
+ return activeWorkspace.role==='owner'||activeWorkspace.role==='planner'||(activeWorkspace.role==='driver'&&activeWorkspace.permissions?.[kind]===true);
+}
+async function readCompanyMemberships(user){
+ let ids;
+ try{ids=(await database.ref('userCompanies/'+user.uid).once('value')).val()||{};}
+ catch(e){console.warn('[ViaDeck Workspaces] Firemné členstvá sa nenačítali:',e.message);return [];}
+ const list=[];
+ for(const id of Object.keys(ids).filter(x=>/^\d{6}$/.test(x)).slice(0,80)){
+  try{
+   const [m,c]=await Promise.all([
+    database.ref('companies/'+id+'/members/'+user.uid).once('value'),
+    database.ref('companies/'+id+'/meta').once('value')]);
+   const member=m.val(),meta=c.val();
+   if(member?.status==='active'&&meta?.status==='active'&&meta?.name){
+    list.push({type:'company',id,name:String(meta.name),role:member.role,permissions:member.permissions||{},driverNumber:member.driverNumber||''});
+   }
+  }catch(e){console.warn('[ViaDeck Workspaces] Členstvo '+id,e.message);}
+ }
+ return list;
+}
+async function chooseWorkspace(user,companies){
+ const personal={type:'personal',id:'',name:'Moje súkromné',role:'personal',permissions:{}};
+ const spaces=[personal,...companies];
+ const key='vd081-selected-'+user.uid;
+ const requested=new URLSearchParams(location.search).get('workspace');
+ const preferred=requested!==null?(requested==='personal'?'personal':requested):sessionStorage.getItem(key);
+ const found=spaces.find(x=>(x.type==='personal'?'personal':x.id)===preferred);
+ if(found){sessionStorage.setItem(key,found.type==='personal'?'personal':found.id);return found;}
+ if(spaces.length===1){sessionStorage.setItem(key,'personal');return personal;}
+ return new Promise(resolve=>{
+  const panel=ui('Vyber pracovný priestor','Súkromné dáta zostávajú iba tvoje. Vo firme uvidíš jej zastávky, trasy a služby. Tento výber môžeš kedykoľvek zmeniť v hlavičke.');
+  for(const entry of spaces){
+   const label=entry.type==='personal'?'👤 Moje súkromné':'🏢 '+entry.name+' · '+entry.id;
+   const btn=document.createElement('button');btn.className='vd-btn'+(entry.type==='personal'?' alt':'');btn.textContent=label;btn.onclick=()=>{sessionStorage.setItem(key,entry.type==='personal'?'personal':entry.id);resolve(entry);};panel.append(btn);
+  }
+  const logout=document.createElement('button');logout.className='vd-btn alt';logout.textContent='Odhlásiť sa';logout.onclick=googleSignOut;panel.append(logout);
+ });
+}
+async function companyPublish(kind,raw){
+ if(!workspaceIsCompany()||!['stops','routes','services'].includes(kind))throw Error('Pracovný priestor neumožňuje publikovanie.');
+ if(!workspaceCanEdit(kind))throw Error('Vlastník firmy ti nepovolil upravovať '+kind+'.');
+ if(!raw?.id)throw Error('Položke chýba identifikátor.');
+ const json=JSON.stringify(raw), max=kind==='stops'?20000:190000;
+ if(json.length>max)throw Error('Položka presahuje povolenú veľkosť.');
+ const path='companies/'+activeWorkspace.id+'/catalog/'+kind+'/'+raw.id;
+ const ref=database.ref(path),old=(await ref.once('value')).val();
+ await ref.set({json,version:(Number(old?.version)||0)+1,updatedAt:window.firebase.database.ServerValue.TIMESTAMP});
+ return true;
+}
+async function activateCompanyPointer(){
+ if(!workspaceIsCompany())return;
+ await database.ref('activeWorkspace/'+activeUid).set(activeWorkspace.id);
+}
+
 async function readAuthorization(user){
  try{
   const [owner,membership]=await Promise.all([database.ref('owners/'+user.uid).once('value'),database.ref('members/'+user.uid).once('value')]);
@@ -97,7 +160,7 @@ async function acceptInvite(user){
  await database.ref('members/'+user.uid).set({email:user.email,displayName:String(user.displayName||'').slice(0,100),role:'driver',status:'active',inviteKey:key,createdAt:window.firebase.database.ServerValue.TIMESTAMP});
  return true;
 }
-function rawScoped(key){return 'vd060:'+activeUid+':'+key;}
+function rawScoped(key){return workspaceIsCompany()?'vd081:'+activeUid+':company:'+activeWorkspace.id+':'+key:'vd060:'+activeUid+':'+key;}
 function installLocalStorageScope(){
  if(Storage.prototype.getItem.__viaDeckScope)return;
  const scope=(self,key)=>self===window.localStorage&&typeof key==='string'&&key.startsWith('gps-info-v')&&activeUid;
@@ -112,7 +175,8 @@ function installLocalStorageScope(){
     if(syncReady&&Object.hasOwn(KEYS,k)){stamps[KEYS[k]]=Date.now();saveStamps();pushKey(KEYS[k],'null');}
    }else oldRemove.call(this,k);};
 }
-function saveStamps(){oldSet.call(localStorage,'vd060-stamps-'+activeUid,JSON.stringify(stamps));}
+function stampKey(){return workspaceIsCompany()?'vd081-stamps-'+activeUid+'-'+activeWorkspace.id:'vd060-stamps-'+activeUid;}
+function saveStamps(){oldSet.call(localStorage,stampKey(),JSON.stringify(stamps));}
 function readScoped(key){return oldGet.call(localStorage,rawScoped(key));}
 function writeScoped(key,value){oldSet.call(localStorage,rawScoped(key),String(value));}
 function localExists(){return Object.keys(KEYS).some(k=>readScoped(k)!==null);}
@@ -126,20 +190,20 @@ function askMigration(){return new Promise(ok=>{
 function pushKey(key,text){
  if(!database||!activeUid)return;
  clearTimeout(syncTimers.get(key));syncTimers.set(key,setTimeout(async()=>{
-  try{await database.ref('userData/'+activeUid+'/'+key).set({content:text,updatedAt:stamps[key]||Date.now()});}
+  try{await database.ref(cloudRoot()+'/'+key).set({content:text,updatedAt:stamps[key]||Date.now()});}
   catch(e){console.warn('[ViaDeck] Synchronizácia odložená',key,e?.message||e);}
  },1400));
 }
 async function initStorage(){
- stamps=JSON.parse(oldGet.call(localStorage,'vd060-stamps-'+activeUid)||'{}');
+ stamps=JSON.parse(oldGet.call(localStorage,stampKey())||'{}');
  installLocalStorageScope();
- if(!oldGet.call(localStorage,'vd060-migration-'+activeUid)&&!localExists()&&legacyExists()){
+ if(!workspaceIsCompany()&&!oldGet.call(localStorage,'vd060-migration-'+activeUid)&&!localExists()&&legacyExists()){
   const yes=await askMigration();
   if(yes)for(const [localKey,cloudKey] of Object.entries(KEYS)){const val=oldGet.call(localStorage,localKey);if(val!==null){writeScoped(localKey,val);stamps[cloudKey]=Date.now();}}
   oldSet.call(localStorage,'vd060-migration-'+activeUid,yes?'imported':'skipped');saveStamps();
  }
  let remote;
- try{remote=(await database.ref('userData/'+activeUid).once('value')).val()||{};}catch(e){if(navigator.onLine===false){remote={};notice('Pracuješ offline. Lokálne uložené dáta zostávajú dostupné, synchronizácia bude pokračovať po pripojení.');}else throw e;}
+ try{remote=(await database.ref(cloudRoot()).once('value')).val()||{};}catch(e){if(navigator.onLine===false){remote={};notice('Pracuješ offline. Lokálne uložené dáta zostávajú dostupné, synchronizácia bude pokračovať po pripojení.');}else throw e;}
  for(const [localKey,cloudKey] of Object.entries(KEYS)){
   const cloud=remote[cloudKey],stamp=Number(stamps[cloudKey]||0),cloudStamp=Number(cloud?.updatedAt||0);
   if(cloud&&typeof cloud.content==='string'&&cloudStamp>stamp){writeScoped(localKey,cloud.content);stamps[cloudKey]=cloudStamp;}
@@ -156,7 +220,7 @@ function notifyExternalUpdate(){
 }
 function monitorUserData(){
  const names=Object.fromEntries(Object.entries(KEYS).map(([a,b])=>[b,a]));
- database.ref('userData/'+activeUid).on('child_changed',s=>{
+ database.ref(cloudRoot()).on('child_changed',s=>{
   const key=s.key,value=s.val(),localKey=names[key];if(!localKey||!value||typeof value.content!=='string')return;
   const when=Number(value.updatedAt||0);
   if(when>Number(stamps[key]||0)){
@@ -166,31 +230,35 @@ function monitorUserData(){
 }
 function safeList(node,max){return Object.values(node||{}).filter(x=>!x?.status||x.status==='published').slice(0,max).flatMap(x=>{try{return [JSON.parse(x.json)];}catch{return [];}});}
 async function loadShared(){
- const snapshot=await database.ref('shared').once('value'),data=snapshot.val()||{};
+ if(!workspaceIsCompany()&&!legacyAccessGranted)return {stops:[],routes:[],services:[]};
+ const snapshot=await database.ref(sharedDataPath()).once('value'),data=snapshot.val()||{};
  return {stops:safeList(data.stops,3000),routes:safeList(data.routes,200),services:safeList(data.services,150)};
 }
 async function proposeRoute(route,stops){
  if(!database||!activeUid)throw Error('Nie si prihlásený.');
  const routeJson=JSON.stringify(route),stopsJson=JSON.stringify(stops);
  if(routeJson.length>180000||stopsJson.length>180000)throw Error('Trasa je na odoslanie príliš veľká.');
+ if(workspaceIsCompany())throw Error('Firemné návrhy trás zatiaľ nie sú zapnuté. Vlastník alebo plánovač môžu trasu publikovať cez menu pracovného priestoru.');
  await database.ref('proposals').push({authorUid:activeUid,name:route.name||'Trasa',status:'pending',routeJson,stopsJson,createdAt:window.firebase.database.ServerValue.TIMESTAMP,expiresAt:Date.now()+30*86400000});
 }
 let driverProfile={displayName:''};
 async function readDriverProfile(){
- try{const s=await database.ref('profiles/'+activeUid).once('value');driverProfile=s.val()||{};}
+ try{const s=await database.ref(workspaceIsCompany()?cloudRoot()+'/profile':'profiles/'+activeUid).once('value');driverProfile=s.val()||{};}
  catch(e){console.warn('[ViaDeck] Profil nie je dostupný; skontroluj Rules 0.6.1',e?.message||e);driverProfile={};}
 }
 async function saveDriverDisplayName(value){
  const displayName=String(value||'').trim();
  if(displayName.length<2||displayName.length>60)throw Error('Meno musí mať 2 až 60 znakov.');
- await database.ref('profiles/'+activeUid).set({displayName,updatedAt:window.firebase.database.ServerValue.TIMESTAMP});
+ await database.ref(workspaceIsCompany()?cloudRoot()+'/profile':'profiles/'+activeUid).set({displayName,updatedAt:window.firebase.database.ServerValue.TIMESTAMP});
  driverProfile={displayName};return displayName;
 }
 async function publishSharedStop(stop){
- if(!window.VD_ACCESS?.owner)throw Error('Na publikovanie zastávok potrebuješ oprávnenie vlastníka.');
+ if(workspaceIsCompany()&&!workspaceCanEdit('stops'))throw Error('Chýba oprávnenie na publikovanie zastávok vo firme.');
+ if(!workspaceIsCompany()&&!window.VD_ACCESS?.owner)throw Error('Na publikovanie zastávok potrebuješ oprávnenie vlastníka.');
  if(!stop||!stop.id||!stop.name||!Array.isArray(stop.platforms)||!stop.platforms.length)throw Error('Neplatná zastávka.');
  const text=JSON.stringify(stop);
  if(text.length>20000)throw Error('Zastávka je príliš veľká pre spoločnú databázu.');
+ if(workspaceIsCompany())return companyPublish('stops',stop);
  await database.ref('shared/stops/'+stop.id).set({json:text,updatedAt:window.firebase.database.ServerValue.TIMESTAMP});
 }
 const iconMarkup={
@@ -227,7 +295,7 @@ function editorSharedNotice(){
  banner.hidden=!pendingSharedEdit;
 }
 function openSharedEditor(id=null){
- if(!window.VD_ACCESS?.owner)throw Error('Len vlastník môže upravovať spoločné zastávky.');
+ if(!(workspaceIsCompany()?workspaceCanEdit('stops'):window.VD_ACCESS?.owner))throw Error('Nemáš právo upravovať spoločné zastávky.');
  if(typeof window.openStopEditor!=='function'||typeof window.findStop!=='function')throw Error('Editor zastávok nie je načítaný.');
  const stop=id?window.findStop(id):null;
  if(id&&!stop)throw Error('Zastávka sa nenašla. Obnov stránku, ak bola práve publikovaná.');
@@ -245,13 +313,13 @@ function installSharedEditorSave(){
    const stop=pending.id?current.find(s=>s.id===pending.id):current.find(s=>!known.has(s.id));
    if(!stop)return; // No successfully saved stop.
    pendingSharedEdit=null;editorSharedNotice();
-   try{await publishSharedStop(stop);alert('Spoločná zastávka „'+stop.name+'“ bola uložená. Zmeny u ostatných vodičov sa načítajú po obnovení aplikácie.');location.href='./viadeck-admin.html';}
+   try{await publishSharedStop(stop);alert('Spoločná zastávka „'+stop.name+'“ bola uložená. Zmeny u ostatných vodičov sa načítajú po obnovení aplikácie.');location.href=workspaceIsCompany()?'./viadeck-companies.html?company='+activeWorkspace.id:'./viadeck-admin.html';}
    catch(e){alert('Zastávka sa uložila iba do osobných dát. Publikovanie zlyhalo: '+String(e?.message||e)+'\nZnova ju môžeš zverejniť cez výber existujúcich zastávok.');}
   },0);
  },true);
 }
 function showSharedStopPicker(){
- if(!window.VD_ACCESS?.owner)return;
+ if(!(workspaceIsCompany()?workspaceCanEdit('stops'):window.VD_ACCESS?.owner))return;
  const host=document.createElement('div');host.className='vd-shared-overlay';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');
  const dlg=document.createElement('section');dlg.className='vd-shared-dialog';
  const title=document.createElement('h2');title.textContent='Vybrať spoločné zastávky';
@@ -289,7 +357,7 @@ function showSharedStopPicker(){
  dlg.append(title,tip,search,list,counter,finish,cancel);host.append(dlg);document.body.append(host);draw();search.focus();
 }
 function handleAdminStopLink(){
- if(!window.VD_ACCESS?.owner)return;
+ if(!(workspaceIsCompany()?workspaceCanEdit('stops'):window.VD_ACCESS?.owner))return;
  const hash=decodeURIComponent(location.hash||'');
  // Shared route/service links belong to viadeck-services.js. Do not consume them.
  let handled=false;
@@ -304,48 +372,54 @@ function launchCore(){
  if(sessionActive)return;sessionActive=true;
  const core=$('viadeck-core');if(!core)throw Error('V súbore index.html chýba ViaDeck core (viadeck-core).');
   const script=document.createElement('script');script.textContent=core.textContent;document.body.appendChild(script);
- const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.0';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
+ const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.1';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
  document.body.classList.remove('vd-access-locked');appRoot.hidden=true;
  const toolbar=document.createElement('div');toolbar.id='vd-account-toolbar';
  const profile=headerIcon('profile','Účet vodiča');profile.title=auth.currentUser?.email||'Účet';profile.onclick=showProfile;toolbar.append(profile);
- if(window.VD_ACCESS.owner){const adm=headerIcon('admin','Administrácia');adm.href='./viadeck-admin.html';toolbar.append(adm);}
+ if(window.VD_ACCESS.platformOwner){const adm=headerIcon('admin','Administrácia platformy');adm.href='./viadeck-admin.html';toolbar.append(adm);}
  const actions=document.querySelector('.wrap > header .head-actions');
  if(actions)actions.prepend(toolbar);else document.querySelector('.wrap > header')?.append(toolbar);
  installSharedEditorSave();
- document.title=document.title.replace(/0\.6\.[01]|0\.7\.0/g,'0.7.1');
+ document.title='ViaDeck · 0.8.1'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
  handleAdminStopLink();
- const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.7.2';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
- const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.0';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
+ const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.1';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
+ const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.1';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
 }
 async function proceed(user){
  if(!isGoogle(user)){ui('Nepodporované prihlásenie','ViaDeck vyžaduje overený Google účet.',[{label:'Odhlásiť sa',run:googleSignOut}]);return;}
  ui('Kontrola prístupu','Overujem oprávnenie a načítavam tvoje dáta…');
  let status=await readAuthorization(user);
- if(!status.allowed&&status.status!=='suspended'){
+ let companyMemberships=await readCompanyMemberships(user);
+ if(!status.allowed&&!companyMemberships.length&&status.status!=='suspended'){
   const accepted=await acceptInvite(user).catch(e=>{console.warn('[ViaDeck] Pozvánka',e);return false;});
   if(accepted)status=await readAuthorization(user);
  }
- if(!status.allowed){
+ if(!status.allowed&&!companyMemberships.length){
   const panel=ui(status.status==='suspended'?'Prístup pozastavený':'Prístup len na pozvanie',status.status==='suspended'?'Administrátor ti dočasne pozastavil používanie ViaDecku.':'Tento Google účet nemá aktívnu pozvánku. Požiadaj administrátora o pozvanie na '+user.email+'.');
   const uidLine=document.createElement('div');uidLine.className='vd-msg';uidLine.textContent='UID pre prvé nastavenie vlastníka: '+user.uid;panel.append(uidLine);
   const copy=document.createElement('button');copy.className='vd-btn alt';copy.textContent='Kopírovať moje UID';copy.onclick=()=>navigator.clipboard.writeText(user.uid).then(()=>notice('UID skopírované.')).catch(()=>notice('UID: '+user.uid));panel.append(copy);
   const b=document.createElement('button');b.textContent='Odhlásiť sa';b.className='vd-btn alt';b.onclick=googleSignOut;panel.append(b);return;
  }
+ legacyAccessGranted=!!status.allowed;
+ activeWorkspace=await chooseWorkspace(user,companyMemberships);
  activeUid=user.uid;
- if(!status.offline)oldSet.call(localStorage,cacheKey(user.uid),JSON.stringify({email:user.email,expires:Date.now()+7*86400000,owner:status.owner}));
+ if(workspaceIsCompany())await activateCompanyPointer();
+ else if(!status.allowed&&companyMemberships.length)await database.ref('activeWorkspace/'+activeUid).set(companyMemberships[0].id);
+ if(!status.offline&&status.allowed)oldSet.call(localStorage,cacheKey(user.uid),JSON.stringify({email:user.email,expires:Date.now()+7*86400000,owner:status.owner}));
  await initStorage();
  await readDriverProfile();
  const shared=status.offline?{stops:[],routes:[],services:[]}:await loadShared();
- window.VD_ACCESS={uid:user.uid,email:user.email,owner:status.owner,app,database,auth,sharedStops:shared.stops,sharedRoutes:shared.routes,sharedServices:shared.services,proposeRoute,publishSharedStop,signOut:googleSignOut,getDisplayName:()=>driverProfile.displayName||user.displayName||''};
+ window.VD_ACCESS={uid:user.uid,email:user.email,owner:status.owner&&!workspaceIsCompany(),platformOwner:!!status.owner,workspace:activeWorkspace,companyMemberships,canEditCatalog:{stops:workspaceCanEdit('stops'),routes:workspaceCanEdit('routes'),services:workspaceCanEdit('services')},publishCompany:companyPublish,app,database,auth,sharedStops:shared.stops,sharedRoutes:shared.routes,sharedServices:shared.services,proposeRoute,publishSharedStop,signOut:googleSignOut,getDisplayName:()=>driverProfile.displayName||user.displayName||''};
  launchCore();
+ if(workspaceIsCompany()){database.ref('companies/'+activeWorkspace.id+'/members/'+user.uid+'/status').on('value',snap=>{if(snap.val()!=='active'){document.body.classList.add('vd-access-locked');appRoot.hidden=false;ui('Firemný prístup ukončený','Tvoj prístup do firmy bol pozastavený. Vráť sa k výberu pracovného priestoru.',[{label:'Zmeniť pracovný priestor',run:()=>{sessionStorage.removeItem('vd081-selected-'+user.uid);location.href='./index.html';}}]);}});}
  if(!status.offline)monitorUserData();
- if(!status.owner&&!status.offline)database.ref('members/'+user.uid+'/status').on('value',snap=>{
+ if(status.allowed&&!status.owner&&!workspaceIsCompany()&&!status.offline)database.ref('members/'+user.uid+'/status').on('value',snap=>{
   if(snap.val()!=='active'){
    document.body.classList.add('vd-access-locked');appRoot.hidden=false;
    ui('Prístup pozastavený','Administrátor pozastavil tvoj prístup. Online zmeny a nové vysielanie sú zablokované.',[{label:'Odhlásiť sa',run:googleSignOut}]);
   }
  },e=>console.warn('[ViaDeck] Stav členstva',e));
- if(!status.offline){database.ref('shared').on('value',snap=>{
+ if(!status.offline&&(workspaceIsCompany()||legacyAccessGranted)){database.ref(sharedDataPath()).on('value',snap=>{
   const data=snap.val()||{};
   const next={stops:safeList(data.stops,3000),routes:safeList(data.routes,200),services:safeList(data.services,150)};
   if(JSON.stringify(next)!==JSON.stringify({stops:window.VD_ACCESS.sharedStops,routes:window.VD_ACCESS.sharedRoutes,services:window.VD_ACCESS.sharedServices})){

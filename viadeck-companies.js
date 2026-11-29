@@ -37,7 +37,7 @@ async function refreshMemberships(){
  state.links=found.filter(Boolean);
  const host=$('companiesList');host.replaceChildren();if(!state.links.length)host.append(n('p','Zatiaľ nemáš priradenú spoločnosť. Pozvánku vytvára vlastník firmy alebo Superadmin.','muted'));
  for(const c of state.links){const tile=n('div','','tile');tile.append(n('strong',c.meta.name),n('small','ID '+c.id+' · '+userRole(c.member),'muted'));tile.append(mkAction('Otvoriť spoločnosť',()=>openCompany(c.id)));host.append(tile);}
- const selected=sessionStorage.getItem('vd-company-selected')||'';
+ const selected=new URLSearchParams(location.search).get('company')||sessionStorage.getItem('vd-company-selected')||'';
  if(state.links.length===1)await openCompany(state.links[0].id);
  else if(state.links.some(x=>x.id===selected))await openCompany(selected);
 }
@@ -50,7 +50,7 @@ async function openCompany(cid){let item=state.links.find(x=>x.id===cid);
  const links=$('companyLinks');links.replaceChildren();
  if(authorized(item.member,'planner'))links.append(linkCard('Plánovač','Komponent sa pripravuje','./viadeck-planner.html?company='+encodeURIComponent(cid),'calendar'));
  if(authorized(item.member,'dispatcher'))links.append(linkCard('Dispečing','Komponent sa pripravuje','./viadeck-dispatch.html?company='+encodeURIComponent(cid),'radio'));
- links.append(linkCard('ViaDeck','Pôvodné jazdy a služby zostávajú nezmenené','./index.html','bus'));
+ links.append(linkCard('Otvoriť ViaDeck','Pracovať s dátami tejto spoločnosti','./index.html?workspace='+encodeURIComponent(cid),'bus'));
  const admin=authorized(item.member,'owner');$('companyAdmin').hidden=!admin;
  if(admin){await Promise.all([renderMembers(),renderCatalogCount()]);}
 }
@@ -78,7 +78,38 @@ async function join(){const obj=state.invitation;if(!obj||!state.user)throw Erro
  await state.db.ref('userCompanies/'+state.user.uid+'/'+cid).set(true);
  location.hash='';$('joinbox').hidden=true;state.invitation=null;await refreshMemberships();info('Pozvánka prijatá. Spoločnosť bola pridaná do tvojho účtu.','ok');
 }
-async function refreshPlatform(){if(!state.superadmin)return;const snap=await state.db.ref('companies').once('value');state.platformData=snap.val()||{};const host=$('platformCompanies');host.replaceChildren();for(const [id,rec] of Object.entries(state.platformData).sort(([a],[b])=>a.localeCompare(b))){const meta=rec.meta||{};const item=n('div','','item');const desc=n('div','','meta');desc.append(n('strong',meta.name||'Spoločnosť '+id),n('small','ID '+id+' · '+(meta.status||'—')+' · '+Object.keys(rec.members||{}).length+' členov'));item.append(desc,mkAction('Správa',()=>openCompany(id)));const ownerInvite=mkAction('Pozvať vlastníka',async()=>{const email=prompt('Google e-mail budúceho vlastníka:');if(!email)return;if(!emailOk(email.trim().toLowerCase()))throw Error('Neplatný e-mail.');const inv=await writeInvite(id,email.trim().toLowerCase(),'owner');const box=$('platformResult');box.replaceChildren();showInviteLink(box,id,inv);});item.append(ownerInvite);host.append(item);}}
+
+// VD081_MANAGE: Reversible archive and deliberate permanent deletion with full reference cleanup.
+async function archiveCompany(cid){
+ if(!state.superadmin)throw Error('Iba Superadmin môže archivovať spoločnosť.');
+ const rec=state.platformData[cid];if(!rec)throw Error('Firma už neexistuje.');
+ const status=rec.meta?.status==='suspended'?'active':'suspended';
+ if(!confirm((status==='suspended'?'Archivovať':'Obnoviť')+' spoločnosť '+(rec.meta?.name||cid)+'?'))return;
+ await companyRef(cid).child('meta').update({status,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+ await refreshPlatform();await refreshMemberships();
+ info('Spoločnosť '+(status==='suspended'?'archivovaná':'obnovená')+'.','ok');
+}
+async function deleteCompany(cid){
+ if(!state.superadmin)throw Error('Iba Superadmin môže vymazať spoločnosť.');
+ const rec=state.platformData[cid];if(!rec)throw Error('Firma už neexistuje.');
+ const name=rec.meta?.name||cid;
+ if(!confirm('NATRVALO zmazať spoločnosť '+name+'? Zmiznú firemné zastávky, trasy, služby, členstvá aj čísla vodičov. Ak potrebuješ dáta, najprv ich exportuj.'))return;
+ if(prompt('Pre potvrdenie napíš presne ID spoločnosti:')!==cid)throw Error('Potvrdenie nesúhlasí. Nič sa nezmazalo.');
+ const updates={['companies/'+cid]:null};
+ for(const [uid,m] of Object.entries(rec.members||{})){
+  updates['userCompanies/'+uid+'/'+cid]=null;
+  if(m.driverNumber)updates['driverCodes/'+m.driverNumber]=null;
+  const active=(await state.db.ref('activeWorkspace/'+uid).once('value')).val();
+  if(active===cid)updates['activeWorkspace/'+uid]=null;
+ }
+ const refs=(await state.db.ref('driverCodes').once('value')).val()||{};
+ for(const [code,x] of Object.entries(refs))if(x?.companyId===cid)updates['driverCodes/'+code]=null;
+ await state.db.ref().update(updates);
+ if(state.companyId===cid){state.companyId='';state.company=null;state.member=null;$('companyArea').hidden=true;}
+ if(sessionStorage.getItem('vd-company-selected')===cid)sessionStorage.removeItem('vd-company-selected');
+ await refreshPlatform();await refreshMemberships();info('Spoločnosť '+name+' bola natrvalo odstránená.','ok');
+}
+async function refreshPlatform(){if(!state.superadmin)return;const snap=await state.db.ref('companies').once('value');state.platformData=snap.val()||{};const host=$('platformCompanies');host.replaceChildren();for(const [id,rec] of Object.entries(state.platformData).sort(([a],[b])=>a.localeCompare(b))){const meta=rec.meta||{};const item=n('div','','item');const desc=n('div','','meta');desc.append(n('strong',meta.name||'Spoločnosť '+id),n('small','ID '+id+' · '+(meta.status||'—')+' · '+Object.keys(rec.members||{}).length+' členov'));item.append(desc,mkAction('Správa',()=>openCompany(id)));const ownerInvite=mkAction('Pozvať vlastníka',async()=>{const email=prompt('Google e-mail budúceho vlastníka:');if(!email)return;if(!emailOk(email.trim().toLowerCase()))throw Error('Neplatný e-mail.');const inv=await writeInvite(id,email.trim().toLowerCase(),'owner');const box=$('platformResult');box.replaceChildren();showInviteLink(box,id,inv);});item.append(ownerInvite, mkAction(meta.status==='suspended'?'Obnoviť':'Archivovať',()=>archiveCompany(id)),mkAction('Natrvalo zmazať',()=>deleteCompany(id),'danger'));host.append(item);}}
 async function renderMembers(){const snap=await companyRef(state.companyId).child('members').once('value');const all=snap.val()||{};const host=$('memberList');host.replaceChildren();if(!Object.keys(all).length)host.append(n('p','Zatiaľ žiadni pripojení členovia.','muted'));
  for(const [uid,m] of Object.entries(all)){const item=n('div','','item'),meta=n('div','','meta'),controls=n('div','','controls');meta.append(n('strong',m.displayName||m.email||uid),n('small',(m.email||'')+' · '+uid.slice(0,10)+'…'),n('small','Číslo vodiča: '+(m.driverNumber||'—')));const role=document.createElement('select');for(const [val,label] of Object.entries(ROLE))role.add(new Option(label,val));role.value=m.role||'driver';role.disabled=uid===state.user.uid&&m.role==='owner';role.onchange=()=>run(role,async()=>{await companyRef(state.companyId).child('members/'+uid+'/role').set(role.value);await renderMembers();});
  const status=document.createElement('select');for(const [val,label] of [['active','Aktívny'],['suspended','Pozastavený']])status.add(new Option(label,val));status.value=m.status;status.disabled=uid===state.user.uid&&m.role==='owner';status.onchange=()=>run(status,async()=>{await companyRef(state.companyId).child('members/'+uid+'/status').set(status.value);await renderMembers();});

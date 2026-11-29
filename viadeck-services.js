@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const KEY='gps-info-v071-services';
-const SESSION_KEY='vd071-running-service-'+(window.VD_ACCESS?.uid||'unknown');
+/* VD081_WORKSPACE */const SESSION_KEY='vd071-running-service-'+(window.VD_ACCESS?.uid||'unknown')+(window.VD_ACCESS?.workspace?.type==='company'?'-'+window.VD_ACCESS.workspace.id:'');
 const $=id=>document.getElementById(id);
 const CLONE=x=>JSON.parse(JSON.stringify(x));
 const MAX_ENTRIES=80,MAX_SERVICES=100,MAX_BYTES=1400000;
@@ -79,8 +79,8 @@ function renderServices(){if(!$('vd071-cards'))return;const items=allServices();
  action('▶ Spustiť',()=>prepareStart(s),'primary').disabled=!s.items.length;
  if(!s._shared)action('Upraviť',()=>openEditor(s));
  action('Kópia',()=>{if(store.items.length>=MAX_SERVICES)return notify('Limit '+MAX_SERVICES+' služieb.');const c=CLONE(s);c.id=routeUID();c.name=s.name+' · kópia';c.updatedAt=Date.now();delete c._shared;store.items.push(c);try{writeStore();renderServices();}catch(e){store.items.pop();notify(e.message);}});
- if(!s._shared){if(window.VD_ACCESS?.owner)action('Zverejniť',()=>publishService(s));action('×',()=>{if(active?.id===s.id)return notify('Najskôr ukonči aktívnu službu.');if(!confirm('Odstrániť osobnú službu „'+s.name+'“?'))return;store.items=store.items.filter(x=>x.id!==s.id);writeStore();renderServices();},'warn');}
- else if(window.VD_ACCESS?.owner)action('Spravovať',()=>location.assign('./viadeck-admin.html#vd-admin-services'));
+ if(!s._shared){if(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services)action('Zverejniť',()=>publishService(s));action('×',()=>{if(active?.id===s.id)return notify('Najskôr ukonči aktívnu službu.');if(!confirm('Odstrániť osobnú službu „'+s.name+'“?'))return;store.items=store.items.filter(x=>x.id!==s.id);writeStore();renderServices();},'warn');}
+ else if(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services)action('Spravovať',()=>location.assign(window.VD_ACCESS?.workspace?.type==='company'?'./viadeck-companies.html?company='+window.VD_ACCESS.workspace.id:'./viadeck-admin.html#vd-admin-services'));
  card.append(name,meta,actions);host.append(card);
  }
  if(!items.length){const empty=document.createElement('p');empty.className='vd071-note';empty.textContent='Zatiaľ nemáš žiadne služby. Vytvor prvú a pridaj existujúce trasy.';host.append(empty);}
@@ -122,16 +122,17 @@ function validateService(s){if(!s.name.trim())throw Error('Zadaj názov služby.
  }
  const len=JSON.stringify(s).length;if(len>180000)throw Error('Služba obsahuje príliš veľa dát ('+Math.round(len/1000)+' kB). Skús rozdeliť službu alebo skrátiť geometrie trás.');
 }
-async function saveEditor(){if(!draft)return;const prepared=normService({...draft,name:draft.name.trim(),updatedAt:Date.now()});try{validateService(prepared);if(draftShared){if(!window.VD_ACCESS?.owner)throw Error('Na úpravu spoločnej služby nemáš oprávnenie.');await saveSharedService(prepared);notify('Spoločná služba uložená.');}
+async function saveEditor(){if(!draft)return;const prepared=normService({...draft,name:draft.name.trim(),updatedAt:Date.now()});try{validateService(prepared);if(draftShared){if(!(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services))throw Error('Na úpravu spoločnej služby nemáš oprávnenie.');await saveSharedService(prepared);notify('Spoločná služba uložená.');}
  else{const original=store.items.slice(),idx=store.items.findIndex(x=>x.id===prepared.id);if(idx<0)store.items.push(prepared);else store.items[idx]=prepared;try{writeStore();}catch(e){store.items=original;throw e;}notify('Osobná služba uložená.');}
  draft=null;draftShared=false;$('vd071-editor').hidden=true;$('vd071-list').hidden=false;renderServices();}catch(e){notify('Ukladanie: '+e.message);}}
 async function saveSharedService(s){
  const stopIds=[...new Set(s.items.flatMap(e=>e.routeSnapshot.steps.map(st=>st.stopId)))];
- const existing=(await window.VD_ACCESS.database.ref('shared/stops').once('value')).val()||{};
+ const sharedPath=window.VD_ACCESS?.workspace?.type==='company'?'companies/'+window.VD_ACCESS.workspace.id+'/catalog':'shared';
+ const existing=(await window.VD_ACCESS.database.ref(sharedPath+'/stops').once('value')).val()||{};
  const unshared=stopIds.filter(id=>!existing[id]&&!seedOriginal.some(st=>st.id===id));
  if(unshared.length)throw Error('Služba používa '+unshared.length+' zastávok, ktoré nie sú spoločné. Najprv ich publikuj v Administrácii: '+unshared.slice(0,3).map(id=>findStop(id)?.name||id).join(', '));
- const ref=window.VD_ACCESS.database.ref('shared/services/'+s.id),old=(await ref.once('value')).val();if(old?.status==='archived')throw Error('Archivovanú službu treba najskôr zverejniť.');await ref.set({json:JSON.stringify(s),status:old?.status||'published',version:(Number(old?.version)||0)+1,updatedAt:firebase.database.ServerValue.TIMESTAMP});}
-async function publishService(s){try{if(!window.VD_ACCESS?.owner)throw Error('Iba vlastník môže publikovať služby.');const copy=CLONE(s);copy.id='shared-service-'+routeUID();copy.updatedAt=Date.now();delete copy._shared;for(const e of copy.items)e.routeSnapshot.announcements=[];validateService(copy);if(!confirm('Publikovať službu „'+s.name+'“ všetkým schváleným vodičom? Vznikne nezávislá spoločná kópia.'))return;await saveSharedService(copy);notify('Spoločná služba publikovaná.');}catch(e){notify(e.message);}}
+ const ref=window.VD_ACCESS.database.ref(sharedPath+'/services/'+s.id),old=(await ref.once('value')).val();if(old?.status==='archived')throw Error('Archivovanú službu treba najskôr zverejniť.');await ref.set({json:JSON.stringify(s),status:old?.status||'published',version:(Number(old?.version)||0)+1,updatedAt:firebase.database.ServerValue.TIMESTAMP});}
+async function publishService(s){try{if(!(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services))throw Error('Nemáš oprávnenie publikovať služby.');const copy=CLONE(s);copy.id='shared-service-'+routeUID();copy.updatedAt=Date.now();delete copy._shared;for(const e of copy.items)e.routeSnapshot.announcements=[];validateService(copy);if(!confirm('Publikovať službu „'+s.name+'“ všetkým schváleným vodičom? Vznikne nezávislá spoločná kópia.'))return;await saveSharedService(copy);notify('Spoločná služba publikovaná.');}catch(e){notify(e.message);}}
 function prepareStart(s){if(!s?.items?.length)return;const d=$('vd071-start-dialog');d.dataset.serviceId=s.id;$('vd071-start-name').textContent=s.name+' · '+s.items.length+' trás';$('vd071-start-date').value=dateLocal();const sel=$('vd071-start-index');sel.replaceChildren();const now=Date.now(),base=startOfDay(dateLocal());let closest=0;
  s.items.forEach((x,i)=>{sel.append(new Option((i+1)+'. '+x.time+' · '+(x.routeSnapshot?.name||''),String(i)));const [yy,mm,dd]=dateLocal().split('-').map(Number),[hh,mn]=x.time.split(':').map(Number);const dep=new Date(yy,mm-1,dd+x.day,hh,mn).getTime();if(dep<=now)closest=i;});sel.value=String(closest);d.showModal();}
 function schedule(s,day){const [y,m,d]=String(day).split('-').map(Number);if(!y||!m||!d)throw Error('Zadaj platný deň služby.');return s.items.map(e=>{const [h,n]=e.time.split(':').map(Number);return new Date(y,m-1,d+e.day,h,n,0,0).getTime();});}
@@ -232,14 +233,15 @@ function openHashEditor(){if(!window.VD_ACCESS?.owner)return;const m=location.ha
  if(!vdSharedRoutes.some(x=>x.id===id))vdSharedRoutes.push(r);
  switchScreen('route');openRouteEditor(id);$('routeEditorTitle').textContent='Upraviť spoločnú trasu';
  }).catch(e=>notify('Editor spoločnej trasy: '+e.message));}
-async function saveSharedRouteDraft(current){if(!window.VD_ACCESS?.owner||!sharedEditRouteId)return;
+async function saveSharedRouteDraft(current){if(!(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.routes)||!sharedEditRouteId)return;
  const id=sharedEditRouteId;if(id!==current.id)throw Error('ID spoločnej trasy sa zmenilo.');
  const r=normalizeRoutes([current])[0];if(!r||r.steps.length<2)throw Error('Neplatná trasa.');
- const sharedStops=(await window.VD_ACCESS.database.ref('shared/stops').once('value')).val()||{};
+ const sharedRoot=window.VD_ACCESS?.workspace?.type==='company'?'companies/'+window.VD_ACCESS.workspace.id+'/catalog':'shared';
+ const sharedStops=(await window.VD_ACCESS.database.ref(sharedRoot+'/stops').once('value')).val()||{};
  const missing=[...new Set(r.steps.map(s=>s.stopId))].filter(id=>!sharedStops[id]&&!seedOriginal.some(s=>s.id===id));
  if(missing.length)throw Error('Pred úpravou spoločnej trasy publikuj aj '+missing.length+' jej osobných zastávok.');
  r.announcements=[];
- const ref=window.VD_ACCESS.database.ref('shared/routes/'+id),prev=(await ref.once('value')).val();if(!prev)throw Error('Spoločná trasa neexistuje.');
+ const ref=window.VD_ACCESS.database.ref(sharedRoot+'/routes/'+id),prev=(await ref.once('value')).val();if(!prev)throw Error('Spoločná trasa neexistuje.');
  await ref.set({...prev,json:JSON.stringify(r),version:(Number(prev.version)||0)+1,updatedAt:firebase.database.ServerValue.TIMESTAMP});
  sharedEditRouteId='';routeDraft=null;routeDraftDirty=false;$('routeEditor').hidden=true;$('routeBrowse').hidden=false;const i=vdSharedRoutes.findIndex(x=>x.id===id);if(i>=0)vdSharedRoutes[i]=r;renderRouteLibrary();notify('Spoločná trasa aktualizovaná (verzia '+((Number(prev.version)||0)+1)+').');location.assign('./viadeck-admin.html#vd-admin-routes');
 }
