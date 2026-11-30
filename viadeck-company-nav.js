@@ -1,8 +1,9 @@
-/* ViaDeck 0.8.3 – workspace selector only. Company administration is inside Companies. */
+/* ViaDeck 0.8.4 – workspace selector only. Platform Companies link lives in existing Admin header. */
 (()=>{'use strict';
 const api=window.VD_ACCESS;if(!api?.uid||!api?.database)return;
 const root=document.getElementById('vd-account-toolbar');if(!root)return;
 const ws=api.workspace||{type:'personal',name:'Moje súkromné'};
+if(document.title.includes('0.8.3'))document.title=document.title.replace('0.8.3','0.8.4');
 const style=document.createElement('style');style.textContent=`
 #vdWorkspaceBtn{font:650 12px/1.2 system-ui,sans-serif;max-width:min(28vw,215px);display:flex;align-items:center;gap:7px;padding:8px 10px;min-height:34px;background:#102e3e;border:1px solid #3e6e81;color:#e3f7ff;border-radius:10px;cursor:pointer}
 #vdWorkspaceBtn.company{border-color:#3babb5;color:#8ef5e5}
@@ -25,6 +26,9 @@ const navBtn=document.createElement('button');navBtn.type='button';navBtn.id='vd
 navBtn.title='Pracovný priestor · '+ws.name;navBtn.setAttribute('aria-label','Zmeniť pracovný priestor: '+ws.name);
 navBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V7h16v13M8 7V4h8v3M4 20h16M8 12h8M8 16h8"/></svg><span id="vdWorkspaceName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
 navBtn.querySelector('#vdWorkspaceName').textContent=ws.type==='company'?ws.name:'Moje súkromné';root.parentNode?.insertBefore(navBtn,root);
+// Superadmin: Správa spoločností je v hlavičke pôvodného Admina.
+// Vlastník firmy: správa len cez ikonku pri firme vo výbere pracovného priestoru.
+
 const dialog=document.createElement('dialog');dialog.id='vdWorkspaceDialog';dialog.setAttribute('aria-labelledby','vdWorkspaceHeading');
 const title=document.createElement('h2');title.id='vdWorkspaceHeading';title.textContent='Pracovný priestor';const hint=document.createElement('p');hint.textContent='Vyber osobné alebo firemné dáta. Ak si vlastníkom spoločnosti, jej správu otvoríš ikonkou vpravo.';
 const choices=document.createElement('div'),close=document.createElement('button');close.type='button';close.className='vd-ws-close';close.textContent='Zavrieť';close.onclick=()=>dialog.close();dialog.append(title,hint,choices,close);document.body.append(dialog);
@@ -50,5 +54,9 @@ function renderProfile(panel){if(!panel||panel.querySelector('#vdCompanyInProfil
  const b=document.createElement('button');b.className='vd-btn alt';b.type='button';b.textContent='Zmeniť pracovný priestor';b.onclick=()=>{panel.parentNode.hidden=true;dialog.showModal();};block.append(b);const form=panel.querySelector('form');if(form)form.before(block);else panel.append(block);
 }
 window.VD_COMPANY_NAV={renderProfile,showSelector:()=>dialog.showModal()};
-if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.3';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
+if(ws.type==='company'){
+ const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.4';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
+}
+
+if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.4';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
 })();

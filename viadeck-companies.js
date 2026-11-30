@@ -1,4 +1,4 @@
-/* ViaDeck 0.8.3 – one Companies directory. Platform access is distinct from company membership. */
+/* ViaDeck 0.8.4 – one Companies directory. Platform access is distinct from company membership. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const ROLE={owner:'Vlastník',driver:'Vodič',planner:'Plánovač',dispatcher:'Dispečer'};
@@ -36,7 +36,7 @@ async function onUser(u){S.user=u;S.superadmin=false;S.managed=null;$('hub').hid
  $('openCreate').hidden=!S.superadmin;$('importOpen').hidden=!S.superadmin;$('allSection').hidden=!S.superadmin;
  await refresh();$('hub').hidden=false;indicator('ok','Google účet overený. '+(S.superadmin?'Oprávnenie Superadmin je aktívne.':'Firemné členstvá sa kontrolujú samostatne.'));
  const join=location.hash.match(/^#join=([0-9]{6})\.([0-9a-f]{32})$/);if(join)await displayInvitation(join[1],join[2]);
- const manage=new URLSearchParams(location.search).get('manage');if(validId(manage)&&!join){const mem=S.memberships.find(m=>m.id===manage);if(memberIsOwner(mem?.member))location.replace('./index.html?workspace='+encodeURIComponent(manage)+'&manageCompany=1');else if(S.superadmin)await showManage(manage,'superadmin');}
+ const superadminCid=new URLSearchParams(location.search).get('superadmin');if(superadminCid&&!join){if(!validId(superadminCid))throw Error('Neplatné ID spoločnosti.');if(!S.superadmin)throw Error('Nad-správa je dostupná iba Superadminovi.');await showManage(superadminCid,'superadmin');}
 }
 async function refresh(){if(!S.user||S.busy)return;S.busy=true;try{
  const indexes=(await ref('userCompanies/'+S.user.uid).once('value')).val()||{};
@@ -63,7 +63,7 @@ function row(cid,rec,mode,member){const c=div('article','','company');const left
  acts.append(action('Vstúpiť · '+uidRole(member),()=>enterCompany(cid)));
  if(memberIsOwner(member))acts.append(action('⚙ Správa',()=>{location.assign('./index.html?workspace='+encodeURIComponent(cid)+'&manageCompany=1');}));
  }else{
- acts.append(action('SuperAdmin',()=>showManage(cid,'superadmin'),'primary'));
+ acts.append(action('SuperAdmin',()=>{location.assign('./viadeck-companies.html?superadmin='+encodeURIComponent(cid));},'primary'));
  acts.append(action('Vlastník',()=>openOwnerDialog(cid)));
  acts.append(action(rec.meta?.status==='suspended'?'Obnoviť':'Archivovať',()=>toggleArchive(cid)));
  acts.append(action('Zmazať',()=>deleteCompany(cid),'danger'));
@@ -98,9 +98,9 @@ async function showManage(cid,mode){const mem=S.memberships.find(x=>x.id===cid)?
  if(mode==='owner'&&!memberIsOwner(mem))throw Error('Správu spoločnosti môže otvoriť iba jej vlastník.');if(mode==='superadmin'&&!S.superadmin)throw Error('Nemáš oprávnenie Superadmin.');
  const meta=mode==='superadmin'?S.all[cid]?.meta:(S.memberships.find(x=>x.id===cid)?.meta);
  if(!meta)throw Error('Spoločnosť neexistuje.');S.managed=cid;S.manageMode=mode;
- $('manageSection').hidden=false;$('manageMode').textContent=mode==='superadmin'?'SUPERADMIN · NÁDSPRÁVA':'VLASTNÍK · SPRÁVA FIRMY';$('manageTitle').textContent=meta.name;$('manageInfo').textContent='ID '+cid+' · '+(mode==='superadmin'?'Globálne administrátorské oprávnenia':'Práva prideleného vlastníka');
+ $('manageSection').hidden=false;for(const id of ['searchSection','mySection','allSection'])$(id).hidden=true;$('openCreate').hidden=true;$('importOpen').hidden=true;document.querySelector('.app-header h1').textContent='Nad-správa spoločnosti';$('manageMode').textContent=mode==='superadmin'?'SUPERADMIN · NÁDSPRÁVA':'VLASTNÍK · SPRÁVA FIRMY';$('manageTitle').textContent=meta.name;$('manageInfo').textContent='ID '+cid+' · '+(mode==='superadmin'?'Globálne administrátorské oprávnenia':'Práva prideleného vlastníka');
  $('manageViaDeck').href='./index.html?workspace='+encodeURIComponent(cid);
- await Promise.all([renderMembers(),renderCatalogCount()]);$('manageSection').scrollIntoView({behavior:'smooth',block:'start'});
+ await Promise.all([renderMembers(),renderCatalogCount()]);window.scrollTo(0,0);
 }
 function manageAllowed(){return !!S.managed&&(S.manageMode==='superadmin'&&S.superadmin||S.manageMode==='owner'&&memberIsOwner(S.memberships.find(x=>x.id===S.managed)?.member));}
 async function renderMembers(){const cid=S.managed;if(!cid)return;const data=(await ref('companies/'+cid+'/members').once('value')).val()||{};const host=$('members');host.replaceChildren();const q=$('memberSearch').value.toLocaleLowerCase('sk').trim(),rf=$('memberRoleFilter').value;let n=0;
@@ -138,7 +138,7 @@ async function deleteCompany(cid){if(!S.superadmin)throw Error('Firma môže zma
  const active=(await ref('activeWorkspace/'+uid).once('value')).val();if(active===cid)updates['activeWorkspace/'+uid]=null;
  }
  const codes=(await ref('driverCodes').once('value')).val()||{};for(const [code,x] of Object.entries(codes))if(x.companyId===cid)updates['driverCodes/'+code]=null;
- await ref().update(updates);if(S.managed===cid){$('manageSection').hidden=true;S.managed=null;}await refresh();status('Spoločnosť '+cid+' bola zmazaná.','ok');}
+ await ref().update(updates);if(S.managed===cid){location.assign('./viadeck-companies.html');return;}await refresh();status('Spoločnosť '+cid+' bola zmazaná.','ok');}
 // Wire event handlers once; dialogs have no duplicate administration routes.
 $('login').onclick=()=>S.auth?.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(error);
 $('refresh').onclick=()=>refresh().catch(error);
@@ -146,7 +146,7 @@ $('companySearch').oninput=render;$('statusFilter').onchange=render;
 $('memberSearch').oninput=()=>renderMembers().catch(error);$('memberRoleFilter').onchange=()=>renderMembers().catch(error);
 $('openCreate').onclick=()=>{$('createResult').replaceChildren();openDialog('createDialog');};
 $('importOpen').onclick=()=>{$('importResult').replaceChildren();openDialog('importDialog');};
-$('manageClose').onclick=()=>{S.managed=null;$('manageSection').hidden=true;};
+$('manageClose').onclick=()=>location.assign('./viadeck-companies.html');
 $('inviteMemberOpen').onclick=()=>{if(!manageAllowed())return error(Error('Nemáš oprávnenie.'));$('memberResult').replaceChildren();openDialog('memberDialog');};
 $('exportCompany').onclick=()=>{if(S.managed)exportCompany(S.managed).catch(error);};
 $('importCatalog').onchange=()=>importCatalog().catch(error);

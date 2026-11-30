@@ -2,8 +2,8 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.3 BETA</title>
-<link rel="stylesheet" href="./viadeck-companies.css?v=0.8.3">
+<meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.4 BETA</title>
+<link rel="stylesheet" href="./viadeck-companies.css?v=0.8.4">
 </head>
 <body>
 <header class="app-header">
@@ -33,12 +33,13 @@
       <p class="muted small">Iba spoločnosti, kde si skutočným členom. Vstupuješ s pridelenou rolou, nie s právami Superadmina.</p>
       <div id="myCompanies" class="company-list"></div>
     </details>
-    <section class="card" id="allSection" hidden>
-      <div class="topline"><div><h2>Všetky spoločnosti <span class="counter" id="allCount">0</span></h2><p class="muted small">Nad-správa Superadmina: vlastníci, archivácia, odstránenie.</p></div></div>
+    <details class="card collapsible" id="allSection" hidden>
+      <summary><span>Všetky spoločnosti <span class="counter" id="allCount">0</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
+      <p class="muted small">Nad-správa Superadmina: vlastníci, archivácia, odstránenie.</p>
       <div id="allCompanies" class="company-list"></div>
-    </section>
-    <section class="card" id="manageSection" hidden>
-      <div class="topline"><div><div class="eyebrow" id="manageMode"></div><h2 id="manageTitle">Správa spoločnosti</h2><p id="manageInfo" class="muted small"></p></div><button id="manageClose" class="secondary small-button">× Zavrieť správu</button></div>
+    </details>
+    <section class="card vd-superadmin-fullpage" id="manageSection" hidden>
+      <div class="topline"><div><div class="eyebrow" id="manageMode"></div><h2 id="manageTitle">Správa spoločnosti</h2><p id="manageInfo" class="muted small"></p></div><button id="manageClose" class="secondary small-button">← Zoznam spoločností</button></div>
       <div class="manage-toolbar"><button id="inviteMemberOpen" class="primary">＋ Pridať osobu</button><a id="manageViaDeck" class="button secondary" href="./index.html">Otvoriť ViaDeck</a><button id="exportCompany" class="secondary">Export JSON</button><label class="button secondary file-label">Import dát<input id="importCatalog" type="file" accept=".json,application/json" hidden></label></div>
       <details class="sub-panel" open><summary>Členovia <span id="memberCount" class="counter">0</span></summary>
         <div class="search-row"><input id="memberSearch" type="search" placeholder="Meno / e-mail / číslo vodiča / UID…"><select id="memberRoleFilter"><option value="">Všetky roly</option><option value="owner">Vlastníci</option><option value="driver">Vodiči</option><option value="planner">Plánovači</option><option value="dispatcher">Dispečeri</option></select></div>
@@ -79,5 +80,5 @@
   <p class="muted small">Import vytvorí novú spoločnosť s novým ID a jej knižnicu. Staré členstvá sa neprenášajú.</p>
   <div class="actions modal-actions"><button class="primary" id="importSubmit" type="submit">Importovať</button><button class="secondary" type="button" data-close="importDialog">Zrušiť</button></div><div id="importResult" class="result"></div>
 </form></dialog>
-<script src="./viadeck-companies.js?v=0.8.3"></script>
+<script src="./viadeck-companies.js?v=0.8.4"></script>
 </body></html>
