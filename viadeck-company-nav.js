@@ -15,12 +15,15 @@ const style=document.createElement('style');style.textContent=`
 #vdWorkspaceDialog .vd-ws-gear{width:48px;display:grid;place-items:center;flex:none;padding:6px;color:#93e5f4}
 #vdWorkspaceDialog .vd-ws-gear svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #vdWorkspaceDialog .vd-ws-close{width:100%;margin-top:13px;text-align:center}
+.vd-workspace-company-label{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#8ce4e4;font:700 12px system-ui;text-align:center;padding:0 6px}
+@media(max-width:390px){.vd-workspace-company-label{font-size:clamp(9px,3vw,12px);padding:0 2px}}
 `;document.head.append(style);
 // The account icon already opens the workspace selector. No duplicate button in the header.
 if(ws.type==='company'){
- const header=document.querySelector('.wrap > header');if(header){header.style.position='relative';
- const label=document.createElement('span');label.id='vdWorkspaceCompanyLabel';label.textContent=ws.name;label.title='Aktuálna spoločnosť · '+ws.id;
- label.style.cssText='position:absolute;left:50%;transform:translateX(-50%);max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#8ce4e4;font:700 12px system-ui;text-align:center';header.append(label);
+ const header=document.querySelector('.wrap > header');if(header){
+ const brand=header.querySelector('.brand'),actions=header.querySelector('.head-actions');
+ const label=document.createElement('span');label.id='vdWorkspaceCompanyLabel';label.className='vd-workspace-company-label';label.textContent=ws.name;label.title='Aktuálna spoločnosť · '+ws.id;
+ if(brand&&actions){header.insertBefore(label,actions);}else{header.append(label);}
  }}
 // Superadmin: Správa spoločností je v hlavičke pôvodného Admina.
 // Vlastník firmy: správa len cez ikonku pri firme vo výbere pracovného priestoru.
