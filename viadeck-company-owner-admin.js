@@ -32,24 +32,23 @@ $('vdcoName').textContent=ws.name;$('vdcoId').textContent='ID '+cid;$('vdcoHeadi
 $('vdcoPlanner').href='./viadeck-planner.html?company='+encodeURIComponent(cid);
 $('vdcoDispatch').href='./viadeck-dispatch.html?company='+encodeURIComponent(cid);
 function report(s,bad=false){$('vdcoStatus').textContent=s;$('vdcoStatus').className=bad?'error':'good';}
-function label(r){return {owner:'Vlastník',driver:'Vodič',planner:'Plánovač',dispatcher:'Dispečer'}[r]||r;}
+function label(r){return tools().roleLabel(r);}
 let memberCache={};
 function tools(){if(!window.VD_MEMBER_TOOLS)throw Error('Modul správy členov sa nenačítal. Obnov stránku.');return window.VD_MEMBER_TOOLS;}
 let memberLimit=5;
 function drawMembers(){const host=$('vdcoMembers');host.replaceChildren();let visible=0;const f=$('vdcoMemberSearch').value.toLocaleLowerCase('sk').trim(),role=$('vdcoRole').value;
- const activeOwners=Object.values(memberCache).filter(m=>m.status==='active'&&(m.role==='owner'||m.roles?.includes('owner'))).length;
  for(const [memberUid,m] of Object.entries(memberCache)){
   if(role&&m.role!==role&&!m.roles?.includes(role))continue;if(f&&![(m.displayName||''),(m.email||''),(m.driverNumber||''),memberUid].join(' ').toLocaleLowerCase('sk').includes(f))continue;
   const item=document.createElement('div');item.className='member';const side=document.createElement('div'),strong=document.createElement('strong');strong.textContent=m.displayName||m.email||memberUid;
   const sm=document.createElement('div');sm.className='small';sm.textContent=(m.email||'')+' · '+label(m.role)+' · '+(m.status==='active'?'Aktívny':'Pozastavený')+' · ID vodiča '+(m.driverNumber||'nepridelené');side.append(strong,sm);item.append(side);
-  const controls=document.createElement('div');controls.className='actions';const sel=document.createElement('select');sel.setAttribute('aria-label','Rola '+(m.email||memberUid));for(const [v,t] of Object.entries({owner:'Vlastník',driver:'Vodič',planner:'Plánovač',dispatcher:'Dispečer'}))sel.add(new Option(t,v));sel.value=m.role||'driver';sel.disabled=(m.role==='owner'&&activeOwners<=1)||(memberUid===uid&&m.role==='owner');
+  const controls=document.createElement('div');controls.className='actions';const sel=document.createElement('select');sel.setAttribute('aria-label','Rola '+(m.email||memberUid));for(const [v,t] of Object.entries(tools().roles))sel.add(new Option(t,v));sel.value=m.role||'driver';sel.disabled=!tools().canChangeMember(memberCache,memberUid,uid);
   sel.onchange=async()=>{if(!confirm('Zmeniť rolu?')){sel.value=m.role;return;}try{await db.ref('companies/'+cid+'/members/'+memberUid+'/role').set(sel.value);await refresh();}catch(e){report('Zmena roly zlyhala: '+e.message,true);sel.value=m.role;}};
-  const state=document.createElement('select');state.setAttribute('aria-label','Stav '+(m.email||memberUid));for(const [v,t] of [['active','Aktívny'],['suspended','Pozastavený']])state.add(new Option(t,v));state.value=m.status;state.disabled=(m.role==='owner'&&activeOwners<=1)||(memberUid===uid&&m.role==='owner');state.onchange=async()=>{if(!confirm('Zmeniť stav člena?')){state.value=m.status;return;}try{await db.ref('companies/'+cid+'/members/'+memberUid+'/status').set(state.value);await refresh();}catch(e){report('Zmena stavu zlyhala: '+e.message,true);state.value=m.status;}};
+  const state=document.createElement('select');state.setAttribute('aria-label','Stav '+(m.email||memberUid));for(const [v,t] of [['active','Aktívny'],['suspended','Pozastavený']])state.add(new Option(t,v));state.value=m.status;state.disabled=!tools().canChangeMember(memberCache,memberUid,uid);state.onchange=async()=>{if(!confirm('Zmeniť stav člena?')){state.value=m.status;return;}try{await db.ref('companies/'+cid+'/members/'+memberUid+'/status').set(state.value);await refresh();}catch(e){report('Zmena stavu zlyhala: '+e.message,true);state.value=m.status;}};
   controls.append(sel,state);
   const act=(name,cb)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=async()=>{b.disabled=true;try{await cb();}catch(e){report('Člen: '+e.message,true);}finally{b.disabled=false;}};controls.append(b);};
   if(!m.driverNumber&&m.status==='active')act('GenID',async()=>{const code=await tools().genId(db,cid,memberUid,uid);report('Pridelené ID vodiča '+code);await refresh();});
   act('Export JSON',()=>tools().exportMember(memberUid,m));
-  if(!(m.role==='owner'&&activeOwners<=1)){
+  if(tools().canRemoveMember(memberCache,memberUid)){
    act('Archivovať',async()=>{if(!confirm('Archivovať '+(m.displayName||m.email)+'? Odoberie sa firemný prístup, ID sa uvoľní.'))return;await tools().archive(db,cid,memberUid,uid);await refresh();});
    act('Zmazať',async()=>{if(!confirm('NATRVALO zmazať člena '+(m.displayName||m.email)+' z firmy?'))return;await tools().remove(db,cid,memberUid);await refresh();});
   }
@@ -80,8 +79,8 @@ $('vdcoInviteForm').onsubmit=async e=>{e.preventDefault();const submit=e.submitt
  const id=await tools().invite(db,cid,uid,email,role);showInvitation($('vdcoInviteResult'),id);report('Pozvánka pre '+email+' vytvorená. Platí 7 dní.');
  }catch(err){report('Pozvánka zlyhala. '+err.message,true);}finally{submit.disabled=false;}};
 // Load shared member lifecycle actions; no extra header controls.
-const helper=document.createElement('script');helper.src='./viadeck-members.js?v=0.8.5.3';helper.onerror=()=>report('Nepodarilo sa načítať modul správy členov.',true);document.body.append(helper);
+const helper=document.createElement('script');helper.src='./viadeck-members.js?v=0.8.5.4';helper.onload=()=>{void refresh();setTimeout(openDefaultCatalog,200);};helper.onerror=()=>report('Nepodarilo sa načítať modul správy členov.',true);document.body.append(helper);
 function openDefaultCatalog(){if(window.VD_COMPANY_CATALOG?.open)window.VD_COMPANY_CATALOG.open();}
 window.addEventListener('vd-company-catalog-ready',openDefaultCatalog,{once:true});
-void refresh();setTimeout(openDefaultCatalog,200);
 })();
+

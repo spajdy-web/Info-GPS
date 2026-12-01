@@ -10,16 +10,13 @@ const $=id=>document.getElementById(id);
 const nameOf=(x,id)=>String(x?.name||id||'Bez názvu');
 const byName=(a,b)=>a.name.localeCompare(b.name,'sk');
 const escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function isCompanyStop(id){return (api.sharedStops||[]).some(s=>s.id===id);}
 // Do not display edit/delete controls for company stops in the ordinary stop list.
 // This also eliminates the misleading client-side "delete company stop" behavior.
 function guardStopList(){
  const host=$('stopsLibrary');if(!host||typeof allStops!=='function')return;
- const term=($('stopSearch')?.value||'').trim().toLocaleLowerCase('sk');
- const stops=allStops().filter(s=>`${s.name} ${s.city}`.toLocaleLowerCase('sk').includes(term))
-  .sort((a,b)=>(a.city||'').localeCompare(b.city||'','sk')||a.name.localeCompare(b.name,'sk'));
- host.querySelectorAll('.stop-row').forEach((row,i)=>{
-  const stop=stops[i];if(!stop||!isCompanyStop(stop.id))return;
+ const stopById=new Map(allStops().map(stop=>[stop.id,stop])),sharedStopIds=new Set((api.sharedStops||[]).map(stop=>stop.id));
+ host.querySelectorAll('.stop-row').forEach(row=>{
+  const stop=stopById.get(row.dataset.vdStopId);if(!stop||!sharedStopIds.has(stop.id))return;
   const actions=row.querySelector('.stop-row-actions');if(!actions)return;
   for(const button of [...actions.querySelectorAll('button')]){
    if(['Upraviť zastávku','Odobrať zastávku'].includes(button.title))button.remove();
@@ -39,8 +36,7 @@ function guardStopList(){
  });
 }
 const stopHost=$('stopsLibrary');if(stopHost){
- // The stop library is re-rendered by core after every edit/search. Reapply read-only UI.
- const observer=new MutationObserver(()=>guardStopList());observer.observe(stopHost,{childList:true,subtree:false});guardStopList();
+ window.addEventListener('vd-stop-library-rendered',guardStopList);guardStopList();
 }
 // Replace the old global "Navrhnúť ako spoločnú" action in a company workspace.
 // A company driver never sees it; owner/planner publish only to this company.
@@ -48,9 +44,9 @@ function guardRouteList(){
  const host=$('routeLibrary');if(!host)return;
  const shared=typeof vdSharedRoutes!=='undefined'&&Array.isArray(vdSharedRoutes)?vdSharedRoutes:[];
  const personal=typeof routes!=='undefined'&&Array.isArray(routes)?routes:[];
- const entries=[...shared,...personal];const sharedIds=new Set(shared.map(r=>r.id));
- host.querySelectorAll('.route-card').forEach((card,i)=>{
-  const r=entries[i];if(!r)return;const actions=card.querySelector('.route-card-actions');if(!actions)return;
+ const sharedById=new Map(shared.map(r=>[r.id,r])),personalById=new Map(personal.map(r=>[r.id,r])),sharedIds=new Set(sharedById.keys());
+ host.querySelectorAll('.route-card').forEach(card=>{
+  const source=card.dataset.vdRouteShared==='1'?sharedById:personalById,r=source.get(card.dataset.vdRouteId);if(!r)return;const actions=card.querySelector('.route-card-actions');if(!actions)return;
   for(const button of [...actions.querySelectorAll('button')])if(button.textContent.includes('Navrhnúť ako spoločnú'))button.remove();
   if(canManage&&!sharedIds.has(r.id)&&!actions.querySelector('[data-vd-publish-company]')){
    const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent='Publikovať firme';b.dataset.vdPublishCompany='1';
@@ -59,7 +55,7 @@ function guardRouteList(){
  });
 }
 const routeHost=$('routeLibrary');if(routeHost){
- const observer=new MutationObserver(()=>guardRouteList());observer.observe(routeHost,{childList:true,subtree:false});guardRouteList();
+ window.addEventListener('vd-route-library-rendered',guardRouteList);guardRouteList();
 }
 // A remaining legacy call must never send a company journey into the global proposal inbox.
 api.proposeRoute=async(route)=>{if(!canManage)throw Error('Vodič nemôže publikovať firemné trasy. Môže si vytvoriť osobnú kópiu.');return window.VD_COMPANY_CATALOG.publish('routes',route);};
@@ -68,7 +64,8 @@ if(!canManage)return; // Drivers/dispatchers can copy but never manage the compa
 const css=document.createElement('style');css.textContent=`
 /* Catalog is a SIBLING of #vdco, not a descendant. This prevents inherited
    selectors from turning its interior into a second owner sidebar layout. */
-#vdcat{position:fixed;top:0;right:0;bottom:0;left:235px;z-index:3100;overflow:auto;background:radial-gradient(ellipse at 92% -12%,#11394b 0,transparent 58%),#081823;color:#f0fbff;font:14px/1.48 system-ui,sans-serif;overscroll-behavior:contain}
+#vdcat{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3100;overflow:auto;background:radial-gradient(ellipse at 92% -12%,#11394b 0,transparent 58%),#081823;color:#f0fbff;font:14px/1.48 system-ui,sans-serif;overscroll-behavior:contain}
+#vdcat.has-owner-sidebar{left:235px}
 #vdcat:not([hidden]){display:block}
 #vdcat[hidden]{display:none!important}
 #vdcat *{box-sizing:border-box}#vdcat .shell{display:block!important;grid-template-columns:none!important;min-height:0!important;width:100%;max-width:1270px;margin:0 auto;padding:clamp(16px,2.4vw,36px)}
@@ -162,10 +159,11 @@ el('vdcatPublishedFilter').oninput=render;el('vdcatPersonalFilter').oninput=rend
 // IMPORTANT: Keep this component outside #vdco. It is an independent page surface
 // covering only the content pane on desktop, so the existing owner sidebar stays visible.
 // Never append or move #vdcat into the owner subtree after Firebase loads.
-function attach(){return !!document.getElementById('vdco');}
-function show(){if(!attach())return;modal.hidden=false;void reload();}
+function attach(){return ws?.type==='company';}
+function show(){if(!attach())return;modal.classList.toggle('has-owner-sidebar',!!document.getElementById('vdco'));modal.hidden=false;void reload();}
 function hide(){modal.hidden=true;}
 window.VD_COMPANY_CATALOG={open:show,close:hide,reload,publish,attach};
 window.dispatchEvent(new Event('vd-company-catalog-ready'));
 if(new URLSearchParams(location.search).get('catalog')==='1')setTimeout(show,200);
 })();
+
