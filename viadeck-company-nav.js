@@ -15,12 +15,14 @@ const style=document.createElement('style');style.textContent=`
 #vdWorkspaceDialog .vd-ws-gear{width:48px;display:grid;place-items:center;flex:none;padding:6px;color:#93e5f4}
 #vdWorkspaceDialog .vd-ws-gear svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #vdWorkspaceDialog .vd-ws-close{width:100%;margin-top:13px;text-align:center}
+#vdWorkspaceCompanyLabel{flex:1 1 0;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#8ce4e4;font-size:12px;font-weight:700;font-family:system-ui;text-align:center;padding:0 6px}@media(max-width:390px){#vdWorkspaceCompanyLabel{font-size:clamp(9px,3vw,12px);padding:0 2px}}
 `;document.head.append(style);
 // The account icon already opens the workspace selector. No duplicate button in the header.
 if(ws.type==='company'){
- const header=document.querySelector('.wrap > header');if(header){header.style.position='relative';
- const label=document.createElement('span');label.id='vdWorkspaceCompanyLabel';label.textContent=ws.name;label.title='Aktuálna spoločnosť · '+ws.id;
- label.style.cssText='position:absolute;left:50%;transform:translateX(-50%);max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#8ce4e4;font:700 12px system-ui;text-align:center';header.append(label);
+ const header=document.querySelector('.wrap > header');if(header){
+ const label=document.createElement('span');label.id='vdWorkspaceCompanyLabel';label.className='vd-workspace-company-label';label.textContent=ws.name;label.title='Aktuálna spoločnosť · '+ws.id;
+ const actions=header.querySelector('.head-actions');
+ if(actions)header.insertBefore(label,actions);else header.append(label);
  }}
 // Superadmin: Správa spoločností je v hlavičke pôvodného Admina.
 // Vlastník firmy: správa len cez ikonku pri firme vo výbere pracovného priestoru.
@@ -51,9 +53,10 @@ function renderProfile(panel){if(!panel||panel.querySelector('#vdCompanyInProfil
 }
 window.VD_COMPANY_NAV={renderProfile,showSelector:()=>dialog.showModal()};
 if(ws.type==='company'){
- const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5.4';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
+ const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5.5';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
 }
 
-if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5.4';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
+if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5.5';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
 })();
+
 

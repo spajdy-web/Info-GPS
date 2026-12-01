@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07131e">
 <meta name="description" content="ViaDeck Live – sledovanie zdieľanej jazdy, celá trasa a mapa">
-<title>ViaDeck Live · 0.8.5</title>
+<title>ViaDeck Live · 0.8.5.5</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.19.0/dist/maplibre-gl.css" crossorigin="anonymous">
+<script type="importmap">
+{"imports":{"leaflet":"https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js","maplibre-gl":"https://unpkg.com/maplibre-gl@6.19.0/dist/maplibre-gl.mjs"}}
+</script>
 <style>
 :root{font-family:Inter,'Segoe UI',Roboto,system-ui,-apple-system,sans-serif;color-scheme:dark;background:#07131e;color:#edf8fc;--panel:#112838;--line:#2a4a5c;--muted:#96afbf;--cyan:#4fd6f0;--green:#a0edb7}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07131e;color:#edf8fc}body{background:radial-gradient(ellipse 90% 35% at 90% -10%,#164459,transparent 78%),#07131e;padding-bottom:24px}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid #85def5;outline-offset:3px}
@@ -118,7 +122,6 @@ function updateClock(){if(!lastData)return;
  else{box.hidden=false;const diff=Date.now()-data.planned;box.classList.toggle('on',diff>=0&&diff<=120000);$('deltaCaption').textContent=diff<0?'ZOSTÁVA':'OD PLÁNU';fill((diff<0?'−':'')+asDiff(diff),'countdown');}
  if(map&&currentPane==='map'&&!data.position)updateVehiclePosition(data);
 }
-async function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Nepodarilo sa načítať '+src));document.head.append(s);});}
 function switchPane(name){
  if(!['home','route','map'].includes(name))return;currentPane=name;
  document.querySelectorAll('[data-pane]').forEach(el=>el.hidden=el.dataset.pane!==name);
@@ -127,16 +130,20 @@ function switchPane(name){
  if(name==='map'){startMap().catch(e=>{$('mapPlaceholder').hidden=false;$('mapPlaceholder').textContent='Mapu sa nepodarilo načítať: '+e.message;});}
 }
 async function startMap(){
- if(!window.L)await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
- if(!map){map=L.map('routeMap',{zoomControl:true}).setView([48.15,17.11],12);
- // CARTO raster basemap does not require a separate map API key.
-  const base=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap prispievatelia · © CARTO'}).addTo(map);
-  let fallback=false;base.on('tileerror',()=>{if(fallback)return;fallback=true;
-   map.removeLayer(base);const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap prispievatelia'}).addTo(map);
-   osm.on('tileerror',()=>{const p=$('mapPlaceholder');p.hidden=false;p.textContent='Mapové podklady sa nepodarilo načítať (môže ich blokovať pripojenie alebo prehliadač). Samotná mapa API kľúč nepotrebuje.';});
-   $('mapCaption').textContent='Záložná mapa OpenStreetMap · bez API kľúča';
-  });
- routeLayer=L.layerGroup().addTo(map);stopLayer=L.layerGroup().addTo(map);}
+ if(!window.VD_MAPLIBRE_LEAFLET){
+  const [leafletModule,adapter]=await Promise.all([
+   import('leaflet'),
+   import('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs')
+  ]);
+  window.L=leafletModule;
+  window.VD_MAPLIBRE_LEAFLET=adapter.maplibreGL;
+ }
+ if(!map){
+  map=L.map('routeMap',{zoomControl:true,minZoom:1}).setView([48.15,17.11],12);
+  window.VD_MAPLIBRE_LEAFLET({style:'https://tiles.openfreemap.org/styles/dark'}).addTo(map);
+  map.attributionControl.addAttribution('OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors');
+  routeLayer=L.layerGroup().addTo(map);stopLayer=L.layerGroup().addTo(map);
+ }
  $('mapPlaceholder').hidden=true;setTimeout(()=>map.invalidateSize(),80);
  if(lastData?.public)refreshMap(lastData.public);
 }
@@ -171,7 +178,8 @@ function estimateVehicle(data){
  const list=Array.isArray(data.fullStops)?data.fullStops:[];if(!list.length)return null;
  const index=Math.max(0,Math.min(list.length-1,Number(data.index)||0));const current=list[index];
  if(!current||!validPoint(current.pos))return null;if(index===0||data.completed)return current.pos;
- const prev=list[index-1],leg=Array.isArray(data.legs)?data.legs[index-1]:null;
+ const prev=list[index-1],leg=Array.isArray(data.legs
+)?data.legs[index-1]:null;
  const points=Array.isArray(leg?.coords)?leg.coords.filter(validPoint):[];
  if(!validPoint(prev?.pos))return current.pos;
  let fraction=.5;
@@ -232,3 +240,4 @@ setInterval(updateClock,1000);main();
 </script>
 </body>
 </html>
+
