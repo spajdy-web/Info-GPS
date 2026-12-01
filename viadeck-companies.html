@@ -2,8 +2,8 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.4 BETA</title>
-<link rel="stylesheet" href="./viadeck-companies.css?v=0.8.4">
+<meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.5 BETA</title>
+<link rel="stylesheet" href="./viadeck-companies.css?v=0.8.5">
 </head>
 <body>
 <header class="app-header">
@@ -40,11 +40,11 @@
     </details>
     <section class="card vd-superadmin-fullpage" id="manageSection" hidden>
       <div class="topline"><div><div class="eyebrow" id="manageMode"></div><h2 id="manageTitle">Správa spoločnosti</h2><p id="manageInfo" class="muted small"></p></div><button id="manageClose" class="secondary small-button">← Zoznam spoločností</button></div>
-      <div class="manage-toolbar"><button id="inviteMemberOpen" class="primary">＋ Pridať osobu</button><a id="manageViaDeck" class="button secondary" href="./index.html">Otvoriť ViaDeck</a><button id="exportCompany" class="secondary">Export JSON</button><label class="button secondary file-label">Import dát<input id="importCatalog" type="file" accept=".json,application/json" hidden></label></div>
-      <details class="sub-panel" open><summary>Členovia <span id="memberCount" class="counter">0</span></summary>
+      <div class="manage-toolbar"><button id="inviteMemberOpen" class="primary">＋ Pridať osobu</button><button id="importPersonOpen" class="secondary">Importovať osobu</button><a id="manageViaDeck" class="button secondary" href="./index.html">Otvoriť ViaDeck</a><button id="exportCompany" class="secondary">Export JSON</button><label class="button secondary file-label">Import dát<input id="importCatalog" type="file" accept=".json,application/json" hidden></label></div>
+      <div class="sub-panel" id="memberLimitPanel" hidden><label>Maximálny počet členov (nastavuje Superadmin) <input id="memberLimit" type="number" min="1" max="200" step="1" value="5" style="width:95px"></label><button id="saveMemberLimit" type="button" class="primary">Uložiť limit</button></div><div class="muted small" id="memberQuota">Maximálny počet členov: 5</div><details class="sub-panel" open><summary>Členovia <span id="memberCount" class="counter">0</span></summary>
         <div class="search-row"><input id="memberSearch" type="search" placeholder="Meno / e-mail / číslo vodiča / UID…"><select id="memberRoleFilter"><option value="">Všetky roly</option><option value="owner">Vlastníci</option><option value="driver">Vodiči</option><option value="planner">Plánovači</option><option value="dispatcher">Dispečeri</option></select></div>
         <div id="members" class="member-list"></div>
-      </details>
+      </details><details class="sub-panel"><summary>Archivované osoby <span id="archivedCount" class="counter">0</span></summary><div id="archivedMembers" class="member-list"></div></details>
       <div class="sub-panel"><h3>Firemná knižnica</h3><div id="catalogCount" class="muted"></div><p class="muted small">Firemné zastávky, trasy a služby sú oddelené od osobných. Vodič ich môže používať, nie upravovať.</p></div>
     </section>
   </div>
@@ -73,6 +73,7 @@
   <div class="actions modal-actions"><button id="memberSubmit" class="primary" type="submit">Vytvoriť pozvánku</button><button class="secondary" type="button" data-close="memberDialog">Zrušiť</button></div>
   <div id="memberResult" class="result" role="status"></div>
 </form></dialog>
+<dialog id="personImportDialog" class="modal"><form id="personImportForm"><div class="modal-head"><h2>Importovať osobu</h2><button class="icon-close" type="button" data-close="personImportDialog" aria-label="Zavrieť">×</button></div><label>JSON archív osoby<input id="personImportFile" type="file" accept=".json,application/json" required></label><p class="muted small">Import vytvorí novú pozvánku, nie účet bez Google prihlásenia.</p><div class="actions"><button class="primary" type="submit">Načítať a pozvať</button><button type="button" class="secondary" data-close="personImportDialog">Zrušiť</button></div><div id="personImportResult" class="result"></div></form></dialog>
 <dialog id="importDialog" class="modal" aria-labelledby="importTitle"><form id="importForm">
   <div class="modal-head"><h2 id="importTitle">Import spoločnosti</h2><button class="icon-close" type="button" data-close="importDialog" aria-label="Zavrieť">×</button></div>
   <label>JSON archív spoločnosti<input id="importFile" type="file" accept=".json,application/json" required></label>
@@ -80,5 +81,6 @@
   <p class="muted small">Import vytvorí novú spoločnosť s novým ID a jej knižnicu. Staré členstvá sa neprenášajú.</p>
   <div class="actions modal-actions"><button class="primary" id="importSubmit" type="submit">Importovať</button><button class="secondary" type="button" data-close="importDialog">Zrušiť</button></div><div id="importResult" class="result"></div>
 </form></dialog>
-<script src="./viadeck-companies.js?v=0.8.4"></script>
+<script src="./viadeck-members.js?v=0.8.5"></script>
+<script src="./viadeck-companies.js?v=0.8.5"></script>
 </body></html>

@@ -1,4 +1,4 @@
-/* ViaDeck 0.8.4 – one Companies directory. Platform access is distinct from company membership. */
+/* ViaDeck 0.8.5 – one Companies directory, Superadmin member tools and limits. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const ROLE={owner:'Vlastník',driver:'Vodič',planner:'Plánovač',dispatcher:'Dispečer'};
@@ -74,8 +74,8 @@ function render(){const mine=$('myCompanies'),all=$('allCompanies');mine.replace
  if(S.superadmin){for(const [cid,rec] of Object.entries(S.all).sort((a,b)=>(a[1].meta?.name||'').localeCompare(b[1].meta?.name||'','sk'))){if(!matches(cid,rec))continue;all.append(row(cid,rec,'superadmin',null));n++;}if(!n)all.append(div('div','Nenašli sa žiadne spoločnosti. Novú vytvoríš tlačidlom v hlavičke.','empty'));}
  $('myCount').textContent=m;$('allCount').textContent=n;}
 function enterCompany(cid){const m=S.memberships.find(x=>x.id===cid);if(!m||m.member.status!=='active'||m.meta.status!=='active')throw Error('Na vstup musíš byť aktívnym členom tejto spoločnosti.');sessionStorage.setItem('vd081-selected-'+S.user.uid,cid);location.assign('./index.html?workspace='+encodeURIComponent(cid));}
-async function reserveCompany(name){if(!S.superadmin)throw Error('Spoločnosti môže vytvárať iba Superadmin.');if(name.length<2||name.length>90)throw Error('Názov musí mať 2–90 znakov.');for(let i=0;i<20;i++){const cid=six();try{await ref('companies/'+cid).set({meta:{id:cid,name,status:'active',createdBy:S.user.uid,createdAt:firebaseTime(),updatedAt:firebaseTime()}});return cid;}catch(e){const probe=await ref('companies/'+cid+'/meta').once('value').catch(()=>null);if(!probe?.exists())throw e;}}throw Error('Nepodarilo sa rezervovať unikátne ID firmy.');}
-async function writeInvite(cid,email,role){if(!ROLE[role])throw Error('Neplatná rola.');email=normalEmail(email);if(!validEmail(email))throw Error('Neplatný Google e-mail.');const id=token(),createdAt=Date.now();await ref('companies/'+cid+'/invites/'+id).set({email,role,status:'pending',createdBy:S.user.uid,createdAt:firebaseTime(),expiresAt:createdAt+SEVEN});return id;}
+async function reserveCompany(name){if(!S.superadmin)throw Error('Spoločnosti môže vytvárať iba Superadmin.');if(name.length<2||name.length>90)throw Error('Názov musí mať 2–90 znakov.');for(let i=0;i<20;i++){const cid=six();try{await ref('companies/'+cid).set({meta:{id:cid,name,status:'active',memberLimit:5,createdBy:S.user.uid,createdAt:firebaseTime(),updatedAt:firebaseTime()}});return cid;}catch(e){const probe=await ref('companies/'+cid+'/meta').once('value').catch(()=>null);if(!probe?.exists())throw e;}}throw Error('Nepodarilo sa rezervovať unikátne ID firmy.');}
+async function writeInvite(cid,email,role){if(!manageTools())throw Error('Modul členstiev sa nenačítal.');return manageTools().invite(S.db,cid,S.user.uid,email,role);}
 function inviteLink(cid,id){const u=new URL('./viadeck-companies.html',location.href);u.search='';u.hash='join='+cid+'.'+id;return u.href;}
 function invitationOutput(host,cid,id,email){const u=inviteLink(cid,id);host.replaceChildren(div('p','Pozvánka pre '+email+'. Platí 7 dní. ViaDeck e-mail automaticky neposiela. Odkaz pošli vlastníkovi.','muted small'));
  const field=div('input');field.value=u;field.readOnly=true;field.className='link-input';field.setAttribute('aria-label','Odkaz na pozvánku');host.append(field);
@@ -103,16 +103,36 @@ async function showManage(cid,mode){const mem=S.memberships.find(x=>x.id===cid)?
  await Promise.all([renderMembers(),renderCatalogCount()]);window.scrollTo(0,0);
 }
 function manageAllowed(){return !!S.managed&&(S.manageMode==='superadmin'&&S.superadmin||S.manageMode==='owner'&&memberIsOwner(S.memberships.find(x=>x.id===S.managed)?.member));}
-async function renderMembers(){const cid=S.managed;if(!cid)return;const data=(await ref('companies/'+cid+'/members').once('value')).val()||{};const host=$('members');host.replaceChildren();const q=$('memberSearch').value.toLocaleLowerCase('sk').trim(),rf=$('memberRoleFilter').value;let n=0;
- for(const [uid,m] of Object.entries(data)){if(rf&&!memberHasRole(m,rf))continue;if(q&&![m.displayName||'',m.email||'',m.driverNumber||'',uid].join(' ').toLocaleLowerCase('sk').includes(q))continue;
- const el=div('div','','member');const base=div('div');base.append(div('strong',m.displayName||m.email||uid),div('div',(m.email||'')+' · '+uid.slice(0,12)+'… · Číslo: '+(m.driverNumber||'—'),'detail'),div('div','Rola: '+uidRole(m)+' · '+(m.status==='active'?'Aktívny':'Pozastavený'),'detail'));el.append(base);
- const tools=div('div','','actions');const role=div('select');for(const [v,t] of Object.entries(ROLE))role.add(new Option(t,v));role.value=m.role||'driver';role.setAttribute('aria-label','Rola člena '+(m.displayName||uid));role.disabled=uid===S.user.uid&&memberIsOwner(m);
- role.onchange=async()=>{role.disabled=true;try{if(!confirm('Zmeniť rolu člena na '+escapeRole(role.value)+'?'))return;await ref('companies/'+cid+'/members/'+uid+'/role').set(role.value);await renderMembers();}catch(e){error(e);}finally{role.disabled=false;}};
- const state=div('select');for(const [v,t] of [['active','Aktívny'],['suspended','Pozastavený']])state.add(new Option(t,v));state.value=m.status;state.setAttribute('aria-label','Stav člena '+(m.displayName||uid));state.disabled=uid===S.user.uid&&memberIsOwner(m);
- state.onchange=async()=>{state.disabled=true;try{if(!confirm('Zmeniť stav účtu?'))return;await ref('companies/'+cid+'/members/'+uid+'/status').set(state.value);await renderMembers();}catch(e){error(e);}finally{state.disabled=false;}};
- tools.append(role,state);if(m.role==='driver')tools.append(div('small','Firemné dáta: iba čítanie','muted'));el.append(tools);host.append(el);n++;
+function manageTools(){return window.VD_MEMBER_TOOLS;}
+let memberListCache={}, archivedListCache={};
+async function renderMembers(){const cid=S.managed;if(!cid)return;
+ const [members,archived,meta]=await Promise.all([ref('companies/'+cid+'/members').once('value'),ref('companies/'+cid+'/archivedMembers').once('value'),ref('companies/'+cid+'/meta').once('value')]);
+ const data=members.val()||{};memberListCache=data;archivedListCache=archived.val()||{};const lim=Number(meta.val()?.memberLimit)||5;
+ const host=$('members');host.replaceChildren();const q=$('memberSearch').value.toLocaleLowerCase('sk').trim(),rf=$('memberRoleFilter').value;let n=0;
+ $('memberQuota').textContent='Členovia '+Object.keys(data).length+' / '+lim+' · Prijaté členstvá zaberajú miesta, archivované nie.';
+ $('memberLimitPanel').hidden=!(S.manageMode==='superadmin'&&S.superadmin);$('memberLimit').value=String(lim);
+ const ownerCount=Object.values(data).filter(m=>memberIsOwner(m)).length;
+ for(const [memberUid,m] of Object.entries(data)){
+  if(rf&&!memberHasRole(m,rf))continue;if(q&&![m.displayName||'',m.email||'',m.driverNumber||'',memberUid].join(' ').toLocaleLowerCase('sk').includes(q))continue;
+  const el=div('div','','member'),base=div('div');base.append(div('strong',m.displayName||m.email||memberUid),div('div',(m.email||'')+' · '+memberUid.slice(0,12)+'… · ID vodiča '+(m.driverNumber||'nepridelené'),'detail'),div('div','Rola: '+uidRole(m)+' · '+(m.status==='active'?'Aktívny':'Pozastavený'),'detail'));el.append(base);
+  const controls=div('div','','actions'),role=div('select');for(const [v,t] of Object.entries(ROLE))role.add(new Option(t,v));role.value=m.role||'driver';role.setAttribute('aria-label','Rola '+(m.displayName||memberUid));role.disabled=memberIsOwner(m)&&(ownerCount<=1||memberUid===S.user.uid);
+  role.onchange=async()=>{role.disabled=true;try{if(!confirm('Zmeniť rolu?'))return;await ref('companies/'+cid+'/members/'+memberUid+'/role').set(role.value);await renderMembers();}catch(e){error(e);}finally{role.disabled=false;}};
+  const state=div('select');for(const [v,t] of [['active','Aktívny'],['suspended','Pozastavený']])state.add(new Option(t,v));state.value=m.status;state.disabled=memberIsOwner(m)&&(ownerCount<=1||memberUid===S.user.uid);
+  state.onchange=async()=>{state.disabled=true;try{if(!confirm('Zmeniť stav člena?'))return;await ref('companies/'+cid+'/members/'+memberUid+'/status').set(state.value);await renderMembers();}catch(e){error(e);}finally{state.disabled=false;}};
+  controls.append(role,state);
+  if(!m.driverNumber&&m.status==='active')controls.append(action('GenID',async()=>{const code=await manageTools().genId(S.db,cid,memberUid,S.user.uid);await renderMembers();status('Pridelené číslo vodiča '+code,'ok');}));
+  controls.append(action('Export JSON',()=>manageTools().exportMember(memberUid,m)));
+  if(!(memberIsOwner(m)&&ownerCount<=1)){
+   controls.append(action('Archivovať',async()=>{if(!confirm('Archivovať člena '+(m.email||memberUid)+'? Členstvo a ID sa uvoľnia.'))return;await manageTools().archive(S.db,cid,memberUid,S.user.uid);await renderMembers();}));
+   controls.append(action('Zmazať',async()=>{if(!confirm('NATRVALO odstrániť člena '+(m.email||memberUid)+'?'))return;await manageTools().remove(S.db,cid,memberUid);await renderMembers();},'danger'));
+  }
+  el.append(controls);host.append(el);n++;
  }
- $('memberCount').textContent=n;if(!n)host.append(div('div','Žiadni členovia nevyhovujú filtru.','empty'));
+ $('memberCount').textContent=Object.keys(data).length;if(!n)host.append(div('div','Žiadni členovia nevyhovujú filtru.','empty'));
+ const archivedHost=$('archivedMembers');archivedHost.replaceChildren();$('archivedCount').textContent=Object.keys(archivedListCache).length;
+ for(const [memberUid,entry] of Object.entries(archivedListCache)){const mem=entry?.member||{};const row=div('div','','member');row.append(div('span',(mem.displayName||mem.email||memberUid)+' · '+uidRole(mem),'detail'));
+ const tools=div('div','','actions');tools.append(action('Export',()=>manageTools().exportMember(memberUid,mem)),action('Zmazať archív',async()=>{if(!confirm('Natrvalo vymazať tento archív osoby?'))return;await manageTools().remove(S.db,cid,memberUid);await renderMembers();},'danger'));row.append(tools);archivedHost.append(row);}
+ if(!Object.keys(archivedListCache).length)archivedHost.append(div('div','Žiadne archivované osoby.','empty'));
 }
 async function renderCatalogCount(){if(!S.managed)return;const x=(await ref('companies/'+S.managed+'/catalog').once('value')).val()||{};$('catalogCount').textContent='Zastávky: '+Object.keys(x.stops||{}).length+' · Trasy: '+Object.keys(x.routes||{}).length+' · Služby: '+Object.keys(x.services||{}).length;}
 async function inviteMember(){if(!manageAllowed())throw Error('Nemáš oprávnenie pozývať členov.');const email=normalEmail($('memberEmail').value),role=$('inviteRole').value,id=await writeInvite(S.managed,email,role);invitationOutput($('memberResult'),S.managed,id,email);await refresh();}
@@ -144,6 +164,8 @@ $('login').onclick=()=>S.auth?.signInWithPopup(new firebase.auth.GoogleAuthProvi
 $('refresh').onclick=()=>refresh().catch(error);
 $('companySearch').oninput=render;$('statusFilter').onchange=render;
 $('memberSearch').oninput=()=>renderMembers().catch(error);$('memberRoleFilter').onchange=()=>renderMembers().catch(error);
+$('saveMemberLimit').onclick=async()=>{try{if(!S.superadmin||S.manageMode!=='superadmin')throw Error('Limit môže meniť iba Superadmin.');const v=Number($('memberLimit').value);if(!Number.isInteger(v)||v<1||v>200)throw Error('Limit musí byť 1 až 200.');if(v<Object.keys(memberListCache).length)throw Error('Limit nemôže byť nižší než aktuálny počet členov.');await ref('companies/'+S.managed+'/meta/memberLimit').set(v);await renderMembers();status('Limit členov aktualizovaný na '+v,'ok');}catch(e){error(e);}};
+$('importPersonOpen').onclick=()=>{$('personImportResult').replaceChildren();openDialog('personImportDialog');};
 $('openCreate').onclick=()=>{$('createResult').replaceChildren();openDialog('createDialog');};
 $('importOpen').onclick=()=>{$('importResult').replaceChildren();openDialog('importDialog');};
 $('manageClose').onclick=()=>location.assign('./viadeck-companies.html');
@@ -154,5 +176,6 @@ $('acceptInvite').onclick=()=>acceptInvitation().catch(error);
 $('cancelInvite').onclick=()=>{S.invitation=null;location.hash='';$('joinbox').hidden=true;};
 for(const el of document.querySelectorAll('[data-close]'))el.onclick=()=>closeDialog(el.dataset.close);
 runForm('createForm',createCompany);runForm('ownerForm',inviteOwner);runForm('memberForm',inviteMember);runForm('importForm',importNew);
+runForm('personImportForm',async()=>{if(!manageAllowed())throw Error('Nemáš oprávnenie importovať osobu.');const a=await manageTools().readArchive($('personImportFile').files?.[0]);const id=await writeInvite(S.managed,a.email,a.role);invitationOutput($('personImportResult'),S.managed,id,a.email);status('Nová pozvánka z importu pripravená.','ok');});
 void setup().catch(error);
 })();

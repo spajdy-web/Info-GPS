@@ -3,12 +3,8 @@
 const api=window.VD_ACCESS;if(!api?.uid||!api?.database)return;
 const root=document.getElementById('vd-account-toolbar');if(!root)return;
 const ws=api.workspace||{type:'personal',name:'Moje súkromné'};
-if(document.title.includes('0.8.3'))document.title=document.title.replace('0.8.3','0.8.4');
+if(document.title.includes('0.8.3')||document.title.includes('0.8.4'))document.title=document.title.replace(/0\.8\.[34]/,'0.8.5');
 const style=document.createElement('style');style.textContent=`
-#vdWorkspaceBtn{font:650 12px/1.2 system-ui,sans-serif;max-width:min(28vw,215px);display:flex;align-items:center;gap:7px;padding:8px 10px;min-height:34px;background:#102e3e;border:1px solid #3e6e81;color:#e3f7ff;border-radius:10px;cursor:pointer}
-#vdWorkspaceBtn.company{border-color:#3babb5;color:#8ef5e5}
-#vdWorkspaceName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vdWorkspaceBtn svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.9}
 #vdWorkspaceDialog{background:#0b2232;border:1px solid #4f899d;color:#eefaff;border-radius:18px;padding:20px;max-width:min(94vw,480px);width:100%;max-height:88dvh;overflow:auto;box-shadow:0 22px 65px #000b;font:14px/1.5 system-ui}
 #vdWorkspaceDialog::backdrop{background:#000c}
 #vdWorkspaceDialog h2{margin:0 0 11px;font-size:21px}
@@ -20,12 +16,13 @@ const style=document.createElement('style');style.textContent=`
 #vdWorkspaceDialog .vd-ws-gear{width:48px;display:grid;place-items:center;flex:none;padding:6px;color:#93e5f4}
 #vdWorkspaceDialog .vd-ws-gear svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #vdWorkspaceDialog .vd-ws-close{width:100%;margin-top:13px;text-align:center}
-@media(max-width:440px){#vdWorkspaceBtn{max-width:100px;padding:6px;min-height:31px;font-size:10px}.brandname{display:none}}
 `;document.head.append(style);
-const navBtn=document.createElement('button');navBtn.type='button';navBtn.id='vdWorkspaceBtn';navBtn.className=ws.type==='company'?'company':'';
-navBtn.title='Pracovný priestor · '+ws.name;navBtn.setAttribute('aria-label','Zmeniť pracovný priestor: '+ws.name);
-navBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V7h16v13M8 7V4h8v3M4 20h16M8 12h8M8 16h8"/></svg><span id="vdWorkspaceName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
-navBtn.querySelector('#vdWorkspaceName').textContent=ws.type==='company'?ws.name:'Moje súkromné';root.parentNode?.insertBefore(navBtn,root);
+// The account icon already opens the workspace selector. No duplicate button in the header.
+if(ws.type==='company'){
+ const header=document.querySelector('.wrap > header');if(header){header.style.position='relative';
+ const label=document.createElement('span');label.id='vdWorkspaceCompanyLabel';label.textContent=ws.name;label.title='Aktuálna spoločnosť · '+ws.id;
+ label.style.cssText='position:absolute;left:50%;transform:translateX(-50%);max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#8ce4e4;font:700 12px system-ui;text-align:center';header.append(label);
+ }}
 // Superadmin: Správa spoločností je v hlavičke pôvodného Admina.
 // Vlastník firmy: správa len cez ikonku pri firme vo výbere pracovného priestoru.
 
@@ -44,10 +41,10 @@ for(const entry of [{type:'personal',name:'Moje súkromné'},...(api.companyMemb
  const row=document.createElement('div');row.className='vd-ws-row';const b=document.createElement('button');b.type='button';b.className=key(entry)===key(ws)?'selected':'';
  const role=entry.role?({owner:'Vlastník',planner:'Plánovač',dispatcher:'Dispečer',driver:'Vodič'}[entry.role]||entry.role):'';
  b.textContent=(entry.type==='personal'?'👤 ':'🏢 ')+entry.name+(entry.id?' · '+entry.id:'')+(role?' · '+role:'');b.onclick=()=>changeWorkspace(entry);row.append(b);
- if(entry.type==='company'&&(entry.role==='owner'||entry.roles?.includes('owner'))){const a=document.createElement('a');a.className='vd-ws-gear';a.href='./index.html?workspace='+encodeURIComponent(entry.id)+'&manageCompany=1';a.title='Spravovať spoločnosť '+entry.name;a.setAttribute('aria-label','Spravovať spoločnosť '+entry.name);a.innerHTML=gearSvg;a.onclick=event=>{if(window.VD_PANEL_CHANNEL?.enabled||(typeof vdLive!=='undefined'&&vdLive?.session)){event.preventDefault();alert('Pred otvorením firemnej správy ukonči vysielanie infopanela a zdieľanie Live.');return;}if(typeof currentActiveRoute==='function'&&currentActiveRoute()&&!confirm('Máš aktívnu trasu alebo službu. Otvorenie firemnej správy načíta pracovný priestor odznova. Pokračovať?'))event.preventDefault();};row.append(a);}
+ if(entry.type==='company'&&(entry.role==='owner'||entry.roles?.includes('owner')||entry.role==='planner'||entry.roles?.includes('planner'))){const a=document.createElement('a');a.className='vd-ws-gear';a.href='./index.html?workspace='+encodeURIComponent(entry.id)+(entry.role==='owner'||entry.roles?.includes('owner')?'&manageCompany=1':'&catalog=1');a.title=(entry.role==='owner'||entry.roles?.includes('owner')?'Spravovať spoločnosť ':'Firemná knižnica ')+entry.name;a.setAttribute('aria-label','Spravovať spoločnosť '+entry.name);a.innerHTML=gearSvg;a.onclick=event=>{if(window.VD_PANEL_CHANNEL?.enabled||(typeof vdLive!=='undefined'&&vdLive?.session)){event.preventDefault();alert('Pred otvorením firemnej správy ukonči vysielanie infopanela a zdieľanie Live.');return;}if(typeof currentActiveRoute==='function'&&currentActiveRoute()&&!confirm('Máš aktívnu trasu alebo službu. Otvorenie firemnej správy načíta pracovný priestor odznova. Pokračovať?'))event.preventDefault();};row.append(a);}
  choices.append(row);
 }
-navBtn.onclick=()=>dialog.showModal();
+// Prepínanie pracovného priestoru je dostupné cez ikonu Účet → Zmeniť pracovný priestor.
 function renderProfile(panel){if(!panel||panel.querySelector('#vdCompanyInProfile'))return;const block=document.createElement('div');block.id='vdCompanyInProfile';block.className='vd-msg';block.style.cssText='font-size:13px;margin:12px 0';
  const label=document.createElement('strong');label.textContent='Pracovný priestor: '+ws.name;block.append(label);
  if(ws.type==='company'){const p=document.createElement('p');p.textContent='ID spoločnosti: '+ws.id+' · číslo vodiča: '+(ws.driverNumber||'nepridelené');block.append(p);}
@@ -55,8 +52,8 @@ function renderProfile(panel){if(!panel||panel.querySelector('#vdCompanyInProfil
 }
 window.VD_COMPANY_NAV={renderProfile,showSelector:()=>dialog.showModal()};
 if(ws.type==='company'){
- const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.4';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
+ const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
 }
 
-if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.4';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
+if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
 })();

@@ -1,4 +1,4 @@
-/* ViaDeck 0.8.4 – company catalog. Company writes are allowed only for owner/planner
+/* ViaDeck 0.8.5 – company catalog. Company writes are allowed only for owner/planner
    by Firebase Rules. Drivers get a guarded read-only list and private-copy actions. */
 (()=>{'use strict';
 const api=window.VD_ACCESS,ws=api?.workspace;
@@ -67,6 +67,9 @@ if(!canManage)return; // Drivers/dispatchers can copy but never manage the compa
 
 const css=document.createElement('style');css.textContent=`
 #vdcat{position:fixed;inset:0;z-index:3100;overflow:auto;background:#081823;color:#f0fbff;font:14px/1.48 system-ui,sans-serif}
+#vdco #vdcat.embedded{position:static;inset:auto;z-index:auto;overflow:visible;background:transparent}
+#vdco #vdcat.embedded .shell{max-width:none;padding:0}
+#vdcat[hidden]{display:none!important}
 #vdcat *{box-sizing:border-box}#vdcat .shell{max-width:1230px;margin:0 auto;padding:24px}
 #vdcat .heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 #vdcat .eyebrow{font-size:11px;color:#8ce4f7;letter-spacing:.13em;font-weight:800}
@@ -153,15 +156,15 @@ function render(){el('vdcatHeading').textContent=ws.name+' · '+ws.id;
  if(!visible)local.append(entry('div','Žiadne vlastné položky. Najprv ich vytvor vo ViaDecku.','empty'));
 }
 el('vdcatRefresh').onclick=reload;
-el('vdcatClose').onclick=()=>{modal.hidden=true;const u=new URL(location.href);u.searchParams.delete('catalog');history.replaceState(null,'',u.href);};
+el('vdcatClose').onclick=()=>{hide();const u=new URL(location.href);u.searchParams.delete('catalog');history.replaceState(null,'',u.href);};
 el('vdcatPublishedFilter').oninput=render;el('vdcatPersonalFilter').oninput=render;
-function open(){modal.hidden=false;void reload();}
-window.VD_COMPANY_CATALOG={open,reload,publish};
-// Accessible to planners, too, who do not have company-owner membership administration.
-const bar=$('vd-account-toolbar')?.parentNode;
-if(bar){const manage=document.createElement('button');manage.type='button';manage.id='vdCatalogManage';manage.textContent='Knižnica firmy';manage.title='Spravovať zastávky, trasy a služby spoločnosti '+ws.name;
- manage.style.cssText='min-height:34px;padding:7px 10px;margin:0 5px;border:1px solid #3b8f95;border-radius:10px;background:#12474c;color:#bffcef;font:650 12px system-ui;cursor:pointer';
- manage.onclick=open;bar.insertBefore(manage,$('vd-account-toolbar'));
-}
-if(new URLSearchParams(location.search).get('catalog')==='1')setTimeout(open,150);
+// No action is mounted in the main ViaDeck header.
+function attach(){const owner=document.getElementById('vdco'),pane=owner?.querySelector('.content');if(!pane)return false;
+ pane.append(modal);modal.classList.add('embedded');return true;}
+function show(){if(attach()){const main=document.getElementById('vdcoMain');if(main)main.hidden=true;}
+ modal.hidden=false;void reload();}
+function hide(){modal.hidden=true;const main=document.getElementById('vdcoMain');if(main)main.hidden=false;}
+window.VD_COMPANY_CATALOG={open:show,close:hide,reload,publish,attach};
+window.dispatchEvent(new Event('vd-company-catalog-ready'));
+if(new URLSearchParams(location.search).get('catalog')==='1')setTimeout(show,200);
 })();
