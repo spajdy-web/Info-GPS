@@ -68,7 +68,7 @@ if(!canManage)return; // Drivers/dispatchers can copy but never manage the compa
 const css=document.createElement('style');css.textContent=`
 #vdcat{position:fixed;inset:0;z-index:3100;overflow:auto;background:#081823;color:#f0fbff;font:14px/1.48 system-ui,sans-serif}
 #vdco #vdcat.embedded{position:static;inset:auto;z-index:auto;overflow:visible;background:transparent}
-#vdco #vdcat.embedded .shell{max-width:none;padding:0}
+#vdco #vdcat.embedded > .shell{display:block;grid-template-columns:none;min-height:0;width:100%;max-width:none;margin:0;padding:0}
 #vdcat[hidden]{display:none!important}
 #vdcat *{box-sizing:border-box}#vdcat .shell{max-width:1230px;margin:0 auto;padding:24px}
 #vdcat .heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -78,7 +78,7 @@ const css=document.createElement('style');css.textContent=`
 #vdcat button.primary{background:#087eab;border-color:#51c6e7}#vdcat button.danger{border-color:#b77382;background:#54242e;color:#ffe1e6}
 #vdcat button:disabled{opacity:.5;cursor:default}#vdcat .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
 #vdcat .tabs button.selected{border-color:#6fe0cc;background:#0b4d51;color:#b9ffed}
-#vdcat .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#vdcat .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;width:100%}
 #vdcat .card{background:#102b3b;border:1px solid #386174;border-radius:15px;padding:17px;min-width:0}
 #vdcat .muted{color:#a7c7d8;font-size:12px}#vdcat input{background:#071d2b;color:#f3fcff;border:1px solid #487e95;border-radius:10px;padding:11px;width:100%;margin:7px 0 13px}
 #vdcat .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #2b5062;flex-wrap:wrap}

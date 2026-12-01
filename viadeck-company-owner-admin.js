@@ -6,7 +6,7 @@ if(new URLSearchParams(location.search).get('manageCompany')!=='1')return;
 const db=api.database,uid=api.uid,cid=ws.id;
 const css=document.createElement('style');css.textContent=`
 #vdco{position:fixed;inset:0;z-index:2900;background:#071722;color:#edfbff;overflow:auto;font:14px/1.5 system-ui,sans-serif}
-#vdco *{box-sizing:border-box}#vdco .shell{min-height:100dvh;display:grid;grid-template-columns:235px minmax(0,1fr)}
+#vdco *{box-sizing:border-box}#vdco > .shell{min-height:100dvh;display:grid;grid-template-columns:235px minmax(0,1fr)}
 #vdco aside{background:#0b2838;border-right:1px solid #33586d;padding:22px 14px;display:flex;flex-direction:column;gap:12px}
 #vdco h1{font-size:20px;margin:6px 0 1px;overflow-wrap:anywhere}#vdco h2{font-size:19px;margin:0 0 9px}#vdco h3{font-size:16px;margin:8px 0}
 #vdco .eyebrow{font-size:10px;letter-spacing:.13em;font-weight:800;color:#82ddeb}
@@ -20,7 +20,7 @@ const css=document.createElement('style');css.textContent=`
 #vdco .member{padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#092332;border:1px solid #315267;border-radius:10px;margin:8px 0}#vdco .member .small{font-size:11px;color:#acd0df}
 #vdco .member select{min-width:133px;width:auto}#vdco details>summary{cursor:pointer;font-weight:760}#vdco .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#vdco .error{color:#ffbdc3}#vdco .good{color:#a3f5cb}
 #vdco dialog{color:#effaff;border:1px solid #5b93a5;background:#0d2939;border-radius:14px;padding:22px;width:min(94vw,480px)}#vdco dialog::backdrop{background:#000c}#vdco dialog label{display:block;margin:10px 0;font-weight:650;font-size:12px}#vdco .link{font-size:12px;overflow-wrap:anywhere}
-@media(max-width:850px){#vdco .shell{display:block}#vdco aside{border-right:0;border-bottom:1px solid #3c6175;padding:13px}#vdco aside .nav{display:flex;flex-wrap:wrap;margin-top:3px}#vdco aside .nav>*{width:auto;flex:1 1 125px}#vdco .content{padding:13px}#vdco .stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:850px){#vdco > .shell{display:block}#vdco aside{border-right:0;border-bottom:1px solid #3c6175;padding:13px}#vdco aside .nav{display:flex;flex-wrap:wrap;margin-top:3px}#vdco aside .nav>*{width:auto;flex:1 1 125px}#vdco .content{padding:13px}#vdco .stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:500px){#vdco .stats{grid-template-columns:1fr}#vdco .search{flex-direction:column}#vdco .member{align-items:flex-start}#vdco .member select{width:100%}}
 `;document.head.append(css);
 const root=document.createElement('section');root.id='vdco';root.setAttribute('aria-label','Správa spoločnosti');
