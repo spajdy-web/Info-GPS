@@ -302,8 +302,7 @@ function editorSharedNotice(){
  banner.hidden=!pendingSharedEdit;
 }
 function openSharedEditor(id=null){
- if(!(workspaceIsCompany()?workspaceCanEdit('stops'):window.VD_ACCESS?.owner))throw Error('Nemáš právo upravovať sp
-oločné zastávky.');
+ if(!(workspaceIsCompany()?workspaceCanEdit('stops'):window.VD_ACCESS?.owner))throw Error('Nemáš právo upravovať spoločné zastávky.');
  if(typeof window.openStopEditor!=='function'||typeof window.findStop!=='function')throw Error('Editor zastávok nie je načítaný.');
  const stop=id?window.findStop(id):null;
  if(id&&!stop)throw Error('Zastávka sa nenašla. Obnov stránku, ak bola práve publikovaná.');
@@ -380,7 +379,7 @@ function launchCore(){
  if(sessionActive)return;sessionActive=true;
  const core=$('viadeck-core');if(!core)throw Error('V súbore index.html chýba ViaDeck core (viadeck-core).');
   const script=document.createElement('script');script.textContent=core.textContent;document.body.appendChild(script);
- const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.5.5';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
+ const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.5.4';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
  document.body.classList.remove('vd-access-locked');appRoot.hidden=true;
  const toolbar=document.createElement('div');toolbar.id='vd-account-toolbar';
  const profile=headerIcon('profile','Účet vodiča');profile.title=auth.currentUser?.email||'Účet';profile.onclick=showProfile;toolbar.append(profile);
@@ -388,10 +387,10 @@ function launchCore(){
  const actions=document.querySelector('.wrap > header .head-actions');
  if(actions)actions.prepend(toolbar);else document.querySelector('.wrap > header')?.append(toolbar);
  installSharedEditorSave();
- document.title='ViaDeck · 0.8.5.5'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
+ document.title='ViaDeck · 0.8.5.4'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
  handleAdminStopLink();
- const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.5.5';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
- const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.5.5';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
+ const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.5.4';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
+ const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.5.4';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
 }
 async function proceed(user){
  if(!isGoogle(user)){ui('Nepodporované prihlásenie','ViaDeck vyžaduje overený Google účet.',[{label:'Odhlásiť sa',run:googleSignOut}]);return;}
@@ -448,5 +447,4 @@ async function start(){
 }
 start();
 })();
-
 
