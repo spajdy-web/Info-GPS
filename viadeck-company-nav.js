@@ -1,9 +1,8 @@
-/* ViaDeck 0.8.4 – workspace selector only. Platform Companies link lives in existing Admin header. */
+/* ViaDeck 0.8.5.1 – workspace selector only. Platform Companies link lives in existing Admin header. */
 (()=>{'use strict';
 const api=window.VD_ACCESS;if(!api?.uid||!api?.database)return;
 const root=document.getElementById('vd-account-toolbar');if(!root)return;
 const ws=api.workspace||{type:'personal',name:'Moje súkromné'};
-if(document.title.includes('0.8.3')||document.title.includes('0.8.4'))document.title=document.title.replace(/0\.8\.[34]/,'0.8.5');
 const style=document.createElement('style');style.textContent=`
 #vdWorkspaceDialog{background:#0b2232;border:1px solid #4f899d;color:#eefaff;border-radius:18px;padding:20px;max-width:min(94vw,480px);width:100%;max-height:88dvh;overflow:auto;box-shadow:0 22px 65px #000b;font:14px/1.5 system-ui}
 #vdWorkspaceDialog::backdrop{background:#000c}
@@ -18,11 +17,19 @@ const style=document.createElement('style');style.textContent=`
 #vdWorkspaceDialog .vd-ws-close{width:100%;margin-top:13px;text-align:center}
 `;document.head.append(style);
 // The account icon already opens the workspace selector. No duplicate button in the header.
+// Also remove any stale workspace button if a previous module was cached.
+document.getElementById('vdWorkspaceBtn')?.remove();
+document.getElementById('vdWorkspaceCompanyLabel')?.remove();
 if(ws.type==='company'){
- const header=document.querySelector('.wrap > header');if(header){header.style.position='relative';
- const label=document.createElement('span');label.id='vdWorkspaceCompanyLabel';label.textContent=ws.name;label.title='Aktuálna spoločnosť · '+ws.id;
- label.style.cssText='position:absolute;left:50%;transform:translateX(-50%);max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#8ce4e4;font:700 12px system-ui;text-align:center';header.append(label);
- }}
+ const header=document.querySelector('.wrap > header');
+ if(header){
+  const label=document.createElement('span');label.id='vdWorkspaceCompanyLabel';label.textContent=ws.name;
+  label.title='Aktuálna spoločnosť · '+ws.id;
+  label.style.cssText='min-width:0;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#8ce4e4;font:700 12px system-ui;text-align:center';
+  const actions=header.querySelector('.head-actions');
+  if(actions)header.insertBefore(label,actions);else header.append(label);
+ }
+}
 // Superadmin: Správa spoločností je v hlavičke pôvodného Admina.
 // Vlastník firmy: správa len cez ikonku pri firme vo výbere pracovného priestoru.
 
@@ -52,8 +59,8 @@ function renderProfile(panel){if(!panel||panel.querySelector('#vdCompanyInProfil
 }
 window.VD_COMPANY_NAV={renderProfile,showSelector:()=>dialog.showModal()};
 if(ws.type==='company'){
- const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
+ const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5.1';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
 }
 
-if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
+if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5.1';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
 })();

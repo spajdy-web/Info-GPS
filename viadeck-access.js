@@ -118,7 +118,7 @@ async function chooseWorkspace(user,companies){
  if(found){sessionStorage.setItem(key,found.type==='personal'?'personal':found.id);return found;}
  if(spaces.length===1){sessionStorage.setItem(key,'personal');return personal;}
  return new Promise(resolve=>{
-  const panel=ui('Vyber pracovný priestor','Súkromné dáta zostávajú iba tvoje. Vo firme uvidíš jej zastávky, trasy a služby. Tento výber môžeš kedykoľvek zmeniť v hlavičke.');
+  const panel=ui('Vyber pracovný priestor','Súkromné dáta zostávajú iba tvoje. Vo firme uvidíš jej zastávky, trasy a služby. Tento výber môžeš zmeniť cez ikonku Účet → Zmeniť pracovný priestor.');
   for(const entry of spaces){
    const label=entry.type==='personal'?'👤 Moje súkromné':'🏢 '+entry.name+' · '+entry.id;
    const btn=document.createElement('button');btn.className='vd-btn'+(entry.type==='personal'?' alt':'');btn.textContent=label;btn.onclick=()=>{sessionStorage.setItem(key,entry.type==='personal'?'personal':entry.id);resolve(entry);};panel.append(btn);
@@ -380,10 +380,10 @@ function launchCore(){
  const actions=document.querySelector('.wrap > header .head-actions');
  if(actions)actions.prepend(toolbar);else document.querySelector('.wrap > header')?.append(toolbar);
  installSharedEditorSave();
- document.title='ViaDeck · 0.8.3'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
+ document.title='ViaDeck · 0.8.5.1'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
  handleAdminStopLink();
  const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.1';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
- const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.3';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
+ const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.5.1';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
 }
 async function proceed(user){
  if(!isGoogle(user)){ui('Nepodporované prihlásenie','ViaDeck vyžaduje overený Google účet.',[{label:'Odhlásiť sa',run:googleSignOut}]);return;}
