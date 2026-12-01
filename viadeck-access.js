@@ -127,15 +127,22 @@ async function chooseWorkspace(user,companies){
  });
 }
 async function companyPublish(kind,raw){
- if(!workspaceIsCompany()||!['stops','routes','services'].includes(kind))throw Error('Pracovný priestor neumožňuje publikovanie.');
- if(!workspaceCanEdit(kind))throw Error('Vlastník firmy ti nepovolil upravovať '+kind+'.');
+ if(!workspaceIsCompany())throw Error('Pracovný priestor neumožňuje firemné publikovanie.');
+ await saveCatalogItem(kind,raw,{allowArchived:true});return true;
+}
+async function saveCatalogItem(kind,raw,{requireExisting=false,allowArchived=false}={}){
+ if(!['stops','routes','services'].includes(kind))throw Error('Neznámy typ spoločnej položky.');
+ const allowed=workspaceIsCompany()?workspaceCanEdit(kind):!!window.VD_ACCESS?.owner;
+ if(!allowed)throw Error('Nemáš oprávnenie upravovať '+kind+'.');
  if(!raw?.id)throw Error('Položke chýba identifikátor.');
- const json=JSON.stringify(raw), max=kind==='stops'?20000:190000;
+ const json=JSON.stringify(raw),max=kind==='stops'?20000:190000;
  if(json.length>max)throw Error('Položka presahuje povolenú veľkosť.');
- const path='companies/'+activeWorkspace.id+'/catalog/'+kind+'/'+raw.id;
- const ref=database.ref(path),old=(await ref.once('value')).val();
- await ref.set({json,version:(Number(old?.version)||0)+1,updatedAt:window.firebase.database.ServerValue.TIMESTAMP});
- return true;
+ const ref=database.ref(sharedDataPath()+'/'+kind+'/'+raw.id),old=(await ref.once('value')).val();
+ if(requireExisting&&!old)throw Error('Spoločná položka neexistuje.');
+ if(old?.status==='archived'&&!allowArchived)throw Error('Archivovanú položku treba najskôr znovu zverejniť.');
+ const version=(Number(old?.version)||0)+1,status=old?.status==='archived'?'published':old?.status||'published';
+ await ref.set({json,status,version,updatedAt:window.firebase.database.ServerValue.TIMESTAMP});
+ return {version,status};
 }
 async function activateCompanyPointer(){
  if(!workspaceIsCompany())return;
@@ -372,7 +379,7 @@ function launchCore(){
  if(sessionActive)return;sessionActive=true;
  const core=$('viadeck-core');if(!core)throw Error('V súbore index.html chýba ViaDeck core (viadeck-core).');
   const script=document.createElement('script');script.textContent=core.textContent;document.body.appendChild(script);
- const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.1';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
+ const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.5.4';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
  document.body.classList.remove('vd-access-locked');appRoot.hidden=true;
  const toolbar=document.createElement('div');toolbar.id='vd-account-toolbar';
  const profile=headerIcon('profile','Účet vodiča');profile.title=auth.currentUser?.email||'Účet';profile.onclick=showProfile;toolbar.append(profile);
@@ -380,10 +387,10 @@ function launchCore(){
  const actions=document.querySelector('.wrap > header .head-actions');
  if(actions)actions.prepend(toolbar);else document.querySelector('.wrap > header')?.append(toolbar);
  installSharedEditorSave();
- document.title='ViaDeck · 0.8.5.1'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
+ document.title='ViaDeck · 0.8.5.4'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
  handleAdminStopLink();
- const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.1';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
- const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.5.1';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
+ const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.5.4';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
+ const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.5.4';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
 }
 async function proceed(user){
  if(!isGoogle(user)){ui('Nepodporované prihlásenie','ViaDeck vyžaduje overený Google účet.',[{label:'Odhlásiť sa',run:googleSignOut}]);return;}
@@ -409,7 +416,7 @@ async function proceed(user){
  await initStorage();
  await readDriverProfile();
  const shared=status.offline?{stops:[],routes:[],services:[]}:await loadShared();
- window.VD_ACCESS={uid:user.uid,email:user.email,owner:status.owner&&!workspaceIsCompany(),platformOwner:!!status.owner,workspace:activeWorkspace,companyMemberships,canEditCatalog:{stops:workspaceCanEdit('stops'),routes:workspaceCanEdit('routes'),services:workspaceCanEdit('services')},publishCompany:companyPublish,app,database,auth,sharedStops:shared.stops,sharedRoutes:shared.routes,sharedServices:shared.services,proposeRoute,publishSharedStop,signOut:googleSignOut,getDisplayName:()=>driverProfile.displayName||user.displayName||''};
+ window.VD_ACCESS={uid:user.uid,email:user.email,owner:status.owner&&!workspaceIsCompany(),platformOwner:!!status.owner,workspace:activeWorkspace,companyMemberships,canEditCatalog:{stops:workspaceCanEdit('stops'),routes:workspaceCanEdit('routes'),services:workspaceCanEdit('services')},publishCompany:companyPublish,saveCatalogItem,app,database,auth,sharedStops:shared.stops,sharedRoutes:shared.routes,sharedServices:shared.services,proposeRoute,publishSharedStop,signOut:googleSignOut,getDisplayName:()=>driverProfile.displayName||user.displayName||''};
  launchCore();
  if(workspaceIsCompany()){database.ref('companies/'+activeWorkspace.id+'/members/'+user.uid+'/status').on('value',snap=>{if(snap.val()!=='active'){document.body.classList.add('vd-access-locked');appRoot.hidden=false;ui('Firemný prístup ukončený','Tvoj prístup do firmy bol pozastavený. Vráť sa k výberu pracovného priestoru.',[{label:'Zmeniť pracovný priestor',run:()=>{sessionStorage.removeItem('vd081-selected-'+user.uid);location.href='./index.html';}}]);}});}
  if(!status.offline)monitorUserData();
@@ -440,3 +447,4 @@ async function start(){
 }
 start();
 })();
+

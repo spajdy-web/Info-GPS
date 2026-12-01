@@ -80,7 +80,7 @@ function renderServices(){if(!$('vd071-cards'))return;const items=allServices();
  if(!s._shared)action('Upraviť',()=>openEditor(s));
  action('Kópia',()=>{if(store.items.length>=MAX_SERVICES)return notify('Limit '+MAX_SERVICES+' služieb.');const c=CLONE(s);c.id=routeUID();c.name=s.name+' · kópia';c.updatedAt=Date.now();delete c._shared;store.items.push(c);try{writeStore();renderServices();}catch(e){store.items.pop();notify(e.message);}});
  if(!s._shared){if(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services)action('Zverejniť',()=>publishService(s));action('×',()=>{if(active?.id===s.id)return notify('Najskôr ukonči aktívnu službu.');if(!confirm('Odstrániť osobnú službu „'+s.name+'“?'))return;store.items=store.items.filter(x=>x.id!==s.id);writeStore();renderServices();},'warn');}
- else if(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services)action('Spravovať',()=>location.assign(window.VD_ACCESS?.workspace?.type==='company'?'./index.html?workspace='+encodeURIComponent(window.VD_ACCESS.workspace.id)+'&catalog=1':'./viadeck-admin.html#vd-admin-services'));
+ else if(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services)action('Spravovať',()=>{const access=window.VD_ACCESS,workspace=access?.workspace;if(workspace?.type==='company'){const owner=workspace.role==='owner'||workspace.roles?.includes('owner'),mode=owner?'&manageCompany=1':'&catalog=1';location.assign('./index.html?workspace='+encodeURIComponent(workspace.id)+mode);}else location.assign('./viadeck-admin.html#vd-admin-services');});
  card.append(name,meta,actions);host.append(card);
  }
  if(!items.length){const empty=document.createElement('p');empty.className='vd071-note';empty.textContent='Zatiaľ nemáš žiadne služby. Vytvor prvú a pridaj existujúce trasy.';host.append(empty);}
@@ -131,7 +131,7 @@ async function saveSharedService(s){
  const existing=(await window.VD_ACCESS.database.ref(sharedPath+'/stops').once('value')).val()||{};
  const unshared=stopIds.filter(id=>!existing[id]&&!seedOriginal.some(st=>st.id===id));
  if(unshared.length)throw Error('Služba používa '+unshared.length+' zastávok, ktoré nie sú spoločné. Najprv ich publikuj v Administrácii: '+unshared.slice(0,3).map(id=>findStop(id)?.name||id).join(', '));
- const ref=window.VD_ACCESS.database.ref(sharedPath+'/services/'+s.id),old=(await ref.once('value')).val();if(old?.status==='archived')throw Error('Archivovanú službu treba najskôr zverejniť.');await ref.set({json:JSON.stringify(s),status:old?.status||'published',version:(Number(old?.version)||0)+1,updatedAt:firebase.database.ServerValue.TIMESTAMP});}
+ await window.VD_ACCESS.saveCatalogItem('services',s);}
 async function publishService(s){try{if(!(window.VD_ACCESS?.owner||window.VD_ACCESS?.canEditCatalog?.services))throw Error('Nemáš oprávnenie publikovať služby.');const copy=CLONE(s);copy.id='shared-service-'+routeUID();copy.updatedAt=Date.now();delete copy._shared;for(const e of copy.items)e.routeSnapshot.announcements=[];validateService(copy);if(!confirm('Publikovať službu „'+s.name+'“ '+(window.VD_ACCESS?.workspace?.type==='company'?'len členom spoločnosti '+window.VD_ACCESS.workspace.name:'všetkým schváleným vodičom')+'? Vznikne nezávislá spoločná kópia.'))return;await saveSharedService(copy);notify('Spoločná služba publikovaná.');}catch(e){notify(e.message);}}
 function prepareStart(s){if(!s?.items?.length)return;const d=$('vd071-start-dialog');d.dataset.serviceId=s.id;$('vd071-start-name').textContent=s.name+' · '+s.items.length+' trás';$('vd071-start-date').value=dateLocal();const sel=$('vd071-start-index');sel.replaceChildren();const now=Date.now(),base=startOfDay(dateLocal());let closest=0;
  s.items.forEach((x,i)=>{sel.append(new Option((i+1)+'. '+x.time+' · '+(x.routeSnapshot?.name||''),String(i)));const [yy,mm,dd]=dateLocal().split('-').map(Number),[hh,mn]=x.time.split(':').map(Number);const dep=new Date(yy,mm-1,dd+x.day,hh,mn).getTime();if(dep<=now)closest=i;});sel.value=String(closest);d.showModal();}
@@ -241,9 +241,8 @@ async function saveSharedRouteDraft(current){if(!(window.VD_ACCESS?.owner||windo
  const missing=[...new Set(r.steps.map(s=>s.stopId))].filter(id=>!sharedStops[id]&&!seedOriginal.some(s=>s.id===id));
  if(missing.length)throw Error('Pred úpravou spoločnej trasy publikuj aj '+missing.length+' jej osobných zastávok.');
  r.announcements=[];
- const ref=window.VD_ACCESS.database.ref(sharedRoot+'/routes/'+id),prev=(await ref.once('value')).val();if(!prev)throw Error('Spoločná trasa neexistuje.');
- await ref.set({...prev,json:JSON.stringify(r),version:(Number(prev.version)||0)+1,updatedAt:firebase.database.ServerValue.TIMESTAMP});
- sharedEditRouteId='';routeDraft=null;routeDraftDirty=false;$('routeEditor').hidden=true;$('routeBrowse').hidden=false;const i=vdSharedRoutes.findIndex(x=>x.id===id);if(i>=0)vdSharedRoutes[i]=r;renderRouteLibrary();notify('Spoločná trasa aktualizovaná (verzia '+((Number(prev.version)||0)+1)+').');location.assign(window.VD_ACCESS?.workspace?.type==='company'?'./index.html?workspace='+encodeURIComponent(window.VD_ACCESS.workspace.id)+'&catalog=1':'./viadeck-admin.html#vd-admin-routes');
+ const saved=await window.VD_ACCESS.saveCatalogItem('routes',r,{requireExisting:true});
+ sharedEditRouteId='';routeDraft=null;routeDraftDirty=false;$('routeEditor').hidden=true;$('routeBrowse').hidden=false;const i=vdSharedRoutes.findIndex(x=>x.id===id);if(i>=0)vdSharedRoutes[i]=r;renderRouteLibrary();notify('Spoločná trasa aktualizovaná (verzia '+saved.version+').');const workspace=window.VD_ACCESS?.workspace,owner=workspace?.role==='owner'||workspace?.roles?.includes('owner');location.assign(workspace?.type==='company'?'./index.html?workspace='+encodeURIComponent(workspace.id)+'&'+(owner?'manageCompany=1':'catalog=1'):'./viadeck-admin.html#vd-admin-routes');
 }
 function clearSharedEditor(){sharedEditRouteId='';}
 function exportStore(){return CLONE(store);}
@@ -265,3 +264,4 @@ if(originalCoreTimeUpdate){
 window.VD071={currentRoute,renderServices,openEditor,sharedRouteEditId:()=>sharedEditRouteId,saveSharedRouteDraft,exportStore,importStore,beforeStandaloneRoute,beforeEndRoute,isWaiting,tick,canJump,arrowRouteJump,liveDestination,clearSharedEditor};
 try{createUI();restore();setInterval(()=>{if(document.visibilityState==='visible'&&active){active.routeCompleted=routeCompleted;tick();if(Date.now()%10000<1000)saveSession();}},1000);setTimeout(openHashEditor,250);}catch(e){console.error('[ViaDeck 0.7.1] Inicializácia služieb',e);}
 })();
+

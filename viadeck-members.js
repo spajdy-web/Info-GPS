@@ -1,11 +1,18 @@
 /* ViaDeck 0.8.5 – company membership lifecycle. The Firebase rules are authoritative. */
 (()=>{'use strict';
 const schema='viadeck-person-archive-v1';
+const roles=Object.freeze({owner:'Vlastník',driver:'Vodič',planner:'Plánovač',dispatcher:'Dispečer'});
 const dbTime=()=>window.firebase.database.ServerValue.TIMESTAMP;
 const validEmail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(x||''))&&x.length<=180;
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const six=()=>{const x=new Uint32Array(1);crypto.getRandomValues(x);return String(100000+x[0]%900000);};
 const isOwner=m=>m?.role==='owner'||Array.isArray(m?.roles)&&m.roles.includes('owner');
+const hasRole=(m,role)=>m?.role===role||Array.isArray(m?.roles)&&m.roles.includes(role);
+const roleLabel=role=>roles[role]||role||'—';
+const memberRoleLabel=m=>Array.isArray(m?.roles)?m.roles.map(roleLabel).join(' + '):roleLabel(m?.role);
+const activeOwnerCount=members=>Object.values(members||{}).filter(m=>m?.status==='active'&&isOwner(m)).length;
+const canChangeMember=(members,uid,actorUid)=>{const m=members?.[uid];return !!m&&!(isOwner(m)&&(activeOwnerCount(members)<=1||uid===actorUid));};
+const canRemoveMember=(members,uid)=>{const m=members?.[uid];return !!m&&!(isOwner(m)&&activeOwnerCount(members)<=1);};
 function download(name,obj){const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
 async function snapshot(db,cid){
  // The company owner can read these branches, but NOT companies/<cid> as a whole.
@@ -53,5 +60,6 @@ async function invite(db,cid,actor,email,role){email=String(email||'').trim().to
  const id=token();await db.ref('companies/'+cid+'/invites/'+id).set({email,role,status:'pending',createdBy:actor,createdAt:dbTime(),expiresAt:Date.now()+7*86400000});return id;
 }
 function inviteUrl(cid,id){const u=new URL('./viadeck-companies.html',location.href);u.search='';u.hash='join='+cid+'.'+id;return u.href;}
-window.VD_MEMBER_TOOLS={limit,memberCount,available,genId,archive,remove,exportMember,readArchive,invite,inviteUrl};
+window.VD_MEMBER_TOOLS={roles,isOwner,hasRole,roleLabel,memberRoleLabel,activeOwnerCount,canChangeMember,canRemoveMember,limit,memberCount,available,genId,archive,remove,exportMember,readArchive,invite,inviteUrl};
 })();
+

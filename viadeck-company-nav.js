@@ -3,7 +3,6 @@
 const api=window.VD_ACCESS;if(!api?.uid||!api?.database)return;
 const root=document.getElementById('vd-account-toolbar');if(!root)return;
 const ws=api.workspace||{type:'personal',name:'Moje súkromné'};
-if(document.title.includes('0.8.3')||document.title.includes('0.8.4'))document.title=document.title.replace(/0\.8\.[34]/,'0.8.5');
 const style=document.createElement('style');style.textContent=`
 #vdWorkspaceDialog{background:#0b2232;border:1px solid #4f899d;color:#eefaff;border-radius:18px;padding:20px;max-width:min(94vw,480px);width:100%;max-height:88dvh;overflow:auto;box-shadow:0 22px 65px #000b;font:14px/1.5 system-ui}
 #vdWorkspaceDialog::backdrop{background:#000c}
@@ -52,8 +51,9 @@ function renderProfile(panel){if(!panel||panel.querySelector('#vdCompanyInProfil
 }
 window.VD_COMPANY_NAV={renderProfile,showSelector:()=>dialog.showModal()};
 if(ws.type==='company'){
- const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5.3';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
+ const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5.4';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
 }
 
-if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5.3';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
+if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5.4';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
 })();
+
