@@ -78,9 +78,9 @@ function token(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=
 $('vdcoInviteForm').onsubmit=async e=>{e.preventDefault();const submit=e.submitter;submit.disabled=true;try{
  const email=$('vdcoInviteEmail').value.trim().toLowerCase(),role=$('vdcoInviteRole').value;
  const id=await tools().invite(db,cid,uid,email,role);showInvitation($('vdcoInviteResult'),id);report('Pozvánka pre '+email+' vytvorená. Platí 7 dní.');
- }catch(err){report('Pozvánka zlyhala: '+err.message,true);}finally{submit.disabled=false;}};
+ }catch(err){report('Pozvánka zlyhala. '+err.message,true);}finally{submit.disabled=false;}};
 // Load shared member lifecycle actions; no extra header controls.
-const helper=document.createElement('script');helper.src='./viadeck-members.js?v=0.8.5';helper.onerror=()=>report('Nepodarilo sa načítať modul správy členov.',true);document.body.append(helper);
+const helper=document.createElement('script');helper.src='./viadeck-members.js?v=0.8.5.3';helper.onerror=()=>report('Nepodarilo sa načítať modul správy členov.',true);document.body.append(helper);
 function openDefaultCatalog(){if(window.VD_COMPANY_CATALOG?.open)window.VD_COMPANY_CATALOG.open();}
 window.addEventListener('vd-company-catalog-ready',openDefaultCatalog,{once:true});
 void refresh();setTimeout(openDefaultCatalog,200);

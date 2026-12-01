@@ -66,32 +66,33 @@ api.proposeRoute=async(route)=>{if(!canManage)throw Error('Vodič nemôže publi
 if(!canManage)return; // Drivers/dispatchers can copy but never manage the company catalog.
 
 const css=document.createElement('style');css.textContent=`
-#vdcat{position:fixed;inset:0;z-index:3100;overflow:auto;background:#081823;color:#f0fbff;font:14px/1.48 system-ui,sans-serif}
-#vdco #vdcat.embedded{position:static;inset:auto;z-index:auto;overflow:visible;background:transparent}
-#vdco #vdcat.embedded > .shell{display:block;grid-template-columns:none;min-height:0;width:100%;max-width:none;margin:0;padding:0}
+/* Catalog is a SIBLING of #vdco, not a descendant. This prevents inherited
+   selectors from turning its interior into a second owner sidebar layout. */
+#vdcat{position:fixed;top:0;right:0;bottom:0;left:235px;z-index:3100;overflow:auto;background:radial-gradient(ellipse at 92% -12%,#11394b 0,transparent 58%),#081823;color:#f0fbff;font:14px/1.48 system-ui,sans-serif;overscroll-behavior:contain}
+#vdcat:not([hidden]){display:block}
 #vdcat[hidden]{display:none!important}
-#vdcat *{box-sizing:border-box}#vdcat .shell{max-width:1230px;margin:0 auto;padding:24px}
-#vdcat .heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+#vdcat *{box-sizing:border-box}#vdcat .shell{display:block!important;grid-template-columns:none!important;min-height:0!important;width:100%;max-width:1270px;margin:0 auto;padding:clamp(16px,2.4vw,36px)}
+#vdcat .heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:19px;padding-bottom:14px;border-bottom:1px solid #294c5b}
 #vdcat .eyebrow{font-size:11px;color:#8ce4f7;letter-spacing:.13em;font-weight:800}
-#vdcat h1{font-size:26px;margin:5px 0}#vdcat h2{font-size:18px;margin:0 0 11px}
+#vdcat h1{font-size:clamp(20px,2vw,26px);margin:3px 0 5px}#vdcat h2{font-size:17px;margin:0 0 12px}
 #vdcat button{cursor:pointer;background:#173f55;border:1px solid #47758b;color:#effaff;border-radius:9px;padding:9px 13px;font:650 13px system-ui;min-height:38px}
 #vdcat button.primary{background:#087eab;border-color:#51c6e7}#vdcat button.danger{border-color:#b77382;background:#54242e;color:#ffe1e6}
-#vdcat button:disabled{opacity:.5;cursor:default}#vdcat .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+#vdcat button:disabled{opacity:.5;cursor:default}#vdcat .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px;position:static;top:auto;background:transparent;padding:0;z-index:auto}
 #vdcat .tabs button.selected{border-color:#6fe0cc;background:#0b4d51;color:#b9ffed}
-#vdcat .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;width:100%}
-#vdcat .card{background:#102b3b;border:1px solid #386174;border-radius:15px;padding:17px;min-width:0}
+#vdcat .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start;gap:18px;min-width:0;width:100%;max-width:100%}
+#vdcat .card{background:#102b3b;border:1px solid #386174;border-radius:15px;padding:clamp(14px,1.7vw,22px);min-width:0;width:100%;margin:0;box-shadow:0 10px 24px #0001}
 #vdcat .muted{color:#a7c7d8;font-size:12px}#vdcat input{background:#071d2b;color:#f3fcff;border:1px solid #487e95;border-radius:10px;padding:11px;width:100%;margin:7px 0 13px}
-#vdcat .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #2b5062;flex-wrap:wrap}
+#vdcat .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2b5062;flex-wrap:wrap;min-width:0}
 #vdcat .item:last-child{border-bottom:0}#vdcat .item strong{display:block;overflow-wrap:anywhere}#vdcat .actions{display:flex;gap:7px;flex-wrap:wrap}
-#vdcat .status{margin-top:16px;color:#a8e8f7;white-space:pre-wrap}
+#vdcat .status{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid #386878;border-radius:999px;background:#0c2937;color:#9be2d6;white-space:normal;max-width:min(100%,360px);font-size:11px;line-height:1.35;overflow-wrap:anywhere}#vdcat .status::before{content:"";width:7px;height:7px;border-radius:50%;background:#76d9b8;flex:none}#vdcat .status.error{border-color:#9c5162;color:#ffc2cb;background:#39212b}#vdcat .status.error::before{background:#ff8190}#vdcat .heading-tools{display:flex;align-items:flex-end;flex-direction:column;gap:9px;min-width:0}#vdcat .heading-tools .actions{justify-content:flex-end}
 #vdcat .empty{color:#9dbecd;padding:13px;border:1px dashed #42677b;border-radius:10px}
-@media(max-width:850px){#vdcat .shell{padding:14px}#vdcat .grid{grid-template-columns:1fr}}
+@media(max-width:1050px){#vdcat .grid{grid-template-columns:1fr!important}}@media(max-width:850px){#vdcat{left:0;top:0}#vdcat .shell{padding:14px}#vdcat .heading-tools{align-items:flex-start}#vdcat .heading-tools .actions{justify-content:flex-start}}
 `;document.head.append(css);
 const modal=document.createElement('section');modal.id='vdcat';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Firemná knižnica');
-modal.innerHTML=`<div class="shell"><div class="heading"><div><div class="eyebrow">VIADECK · FIREMNÝ KATALÓG</div><h1 id="vdcatHeading"></h1><p class="muted">Úpravy sa týkajú iba zvolenej spoločnosti. Vodiči vidia zverejnené položky, ale nesmú ich upravovať ani mazať.</p></div><div class="actions"><button id="vdcatRefresh">Obnoviť</button><button id="vdcatClose">← Späť</button></div></div><div class="tabs" id="vdcatTabs"></div><div class="grid"><div class="card"><h2 id="vdcatPublishedTitle">Firemné položky</h2><input id="vdcatPublishedFilter" type="search" placeholder="Hľadať vo firme…"><div id="vdcatPublished"></div></div><div class="card"><h2 id="vdcatPersonalTitle">Publikovať moje položky</h2><p class="muted">Publikovaním vznikne nezávislá firemná kópia. Pri trasách a službách sa podľa potreby zverejnia aj chýbajúce zastávky a podkladové trasy.</p><input id="vdcatPersonalFilter" type="search" placeholder="Hľadať v mojich údajoch…"><div id="vdcatPersonal"></div></div></div><div class="status" id="vdcatStatus" role="status"></div></div>`;
+modal.innerHTML=`<div class="shell"><div class="heading"><div><div class="eyebrow">VIADECK · FIREMNÝ KATALÓG</div><h1 id="vdcatHeading"></h1><p class="muted">Úpravy sa týkajú iba zvolenej spoločnosti. Vodiči vidia zverejnené položky, ale nesmú ich upravovať ani mazať.</p></div><div class="heading-tools"><div id="vdcatStatus" class="status" role="status" aria-live="polite">Načítavam…</div><div class="actions"><button id="vdcatRefresh">Obnoviť</button><button id="vdcatClose">← Späť</button></div></div></div><div class="tabs" id="vdcatTabs"></div><div class="grid"><div class="card"><h2 id="vdcatPublishedTitle">Firemné položky</h2><input id="vdcatPublishedFilter" type="search" placeholder="Hľadať vo firme…"><div id="vdcatPublished"></div></div><div class="card"><h2 id="vdcatPersonalTitle">Publikovať moje položky</h2><p class="muted">Publikovaním vznikne nezávislá firemná kópia. Pri trasách a službách sa podľa potreby zverejnia aj chýbajúce zastávky a podkladové trasy.</p><input id="vdcatPersonalFilter" type="search" placeholder="Hľadať v mojich údajoch…"><div id="vdcatPersonal"></div></div></div></div>`;
 document.body.append(modal);
 const el=id=>modal.querySelector('#'+id);let kind='stops',records={stops:{},routes:{},services:{}},busy=false;
-const status=(msg,err=false)=>{el('vdcatStatus').textContent=msg;el('vdcatStatus').style.color=err?'#ffb9c5':'#a7f5d6';};
+const status=(msg,err=false)=>{const x=el('vdcatStatus');x.textContent=msg;x.classList.toggle('error',!!err);x.title=msg;};
 function entry(tag,text,className){const x=document.createElement(tag);x.textContent=text;if(className)x.className=className;return x;}
 function button(text,callback,cls=''){const b=entry('button',text,cls);b.type='button';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await callback();}catch(e){status(String(e?.message||e),true);}finally{b.disabled=false;}};return b;}
 function localItems(k){try{
@@ -158,12 +159,12 @@ function render(){el('vdcatHeading').textContent=ws.name+' · '+ws.id;
 el('vdcatRefresh').onclick=reload;
 el('vdcatClose').onclick=()=>{hide();const u=new URL(location.href);u.searchParams.delete('catalog');history.replaceState(null,'',u.href);};
 el('vdcatPublishedFilter').oninput=render;el('vdcatPersonalFilter').oninput=render;
-// No action is mounted in the main ViaDeck header.
-function attach(){const owner=document.getElementById('vdco'),pane=owner?.querySelector('.content');if(!pane)return false;
- pane.append(modal);modal.classList.add('embedded');return true;}
-function show(){if(attach()){const main=document.getElementById('vdcoMain');if(main)main.hidden=true;}
- modal.hidden=false;void reload();}
-function hide(){modal.hidden=true;const main=document.getElementById('vdcoMain');if(main)main.hidden=false;}
+// IMPORTANT: Keep this component outside #vdco. It is an independent page surface
+// covering only the content pane on desktop, so the existing owner sidebar stays visible.
+// Never append or move #vdcat into the owner subtree after Firebase loads.
+function attach(){return !!document.getElementById('vdco');}
+function show(){if(!attach())return;modal.hidden=false;void reload();}
+function hide(){modal.hidden=true;}
 window.VD_COMPANY_CATALOG={open:show,close:hide,reload,publish,attach};
 window.dispatchEvent(new Event('vd-company-catalog-ready'));
 if(new URLSearchParams(location.search).get('catalog')==='1')setTimeout(show,200);

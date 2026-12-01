@@ -44,7 +44,7 @@ function exportMember(uid,m){const obj={schema,exportedAt:new Date().toISOString
 async function readArchive(file){if(!file||file.size>30000)throw Error('Archív osoby má priveľkú veľkosť (maximum 30 KB).');let o;try{o=JSON.parse(await file.text());}catch{throw Error('Súbor nie je platný JSON.');}
  if(o?.schema!==schema||!o.person||!validEmail(o.person.email)||!['owner','driver','planner','dispatcher'].includes(o.person.role))throw Error('Neplatný archív osoby. Podporovaný je viadeck-person-archive-v1.');return {email:o.person.email.trim().toLowerCase(),displayName:String(o.person.displayName||'').slice(0,150),role:o.person.role};}
 async function invite(db,cid,actor,email,role){email=String(email||'').trim().toLowerCase();if(!validEmail(email))throw Error('Zadaj platný Google e-mail.');if(!['owner','driver','planner','dispatcher'].includes(role))throw Error('Neplatná rola.');const rec=await snapshot(db,cid);
- if(available(rec)<=0)throw Error('Firma už má '+limit(rec)+' členov. Zvýš limit v Superadmine alebo niekoho archivuj.');
+ if(available(rec)<=0)throw Error('Firma už má '+memberCount(rec)+' členov. Obráť sa na ViaDeck SuperAdmina alebo niekoho archivuj.');
  if(Object.values(rec.members||{}).some(m=>m.email?.toLowerCase()===email))throw Error('Tento účet už je členom spoločnosti.');
  const activePending=Object.entries(rec.invites||{}).filter(([id,i])=>i.status==='pending'&&i.expiresAt>Date.now()&&!Object.values(rec.members||{}).some(m=>m.inviteId===id)).map(([,i])=>i);
  const already=activePending.some(i=>i.email?.toLowerCase()===email);if(already)throw Error('Pozvánka pre tento e-mail už existuje.');
