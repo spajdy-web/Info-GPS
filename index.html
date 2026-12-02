@@ -1218,9 +1218,13 @@ function updateRouteProgress(){
 function el(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e;}
 function routeButton(text,cls,fn,title){const b=el('button',cls,text);b.type='button';if(title)b.title=title;b.addEventListener('click',fn);return b;}
 function renderRouteLibrary(){
- const container=$('routeLibrary');container.replaceChildren();setText('routesCount',routes.length+vdSharedRoutes.length);
- $('routesEmpty').hidden=routes.length+vdSharedRoutes.length>0;
- for(const route of [...vdSharedRoutes,...routes]){
+ const uniqueRoutes=new Map();
+ for(const route of vdSharedRoutes)if(!uniqueRoutes.has(route.id))uniqueRoutes.set(route.id,route);
+ for(const route of routes)if(!uniqueRoutes.has(route.id))uniqueRoutes.set(route.id,route);
+ const visibleRoutes=[...uniqueRoutes.values()];
+ const container=$('routeLibrary');container.replaceChildren();setText('routesCount',visibleRoutes.length);
+ $('routesEmpty').hidden=visibleRoutes.length>0;
+ for(const route of visibleRoutes){
   const card=el('article','route-card'),main=el('div','route-card-main'),title=el('strong'),meta=el('div','route-meta');
   card.dataset.vdRouteId=route.id;
   const isShared=vdSharedRoutes.some(x=>x.id===route.id);card.dataset.vdRouteShared=isShared?'1':'0';if(isShared)title.append(el('span','route-line-tag','SPOLOČNÁ'));
