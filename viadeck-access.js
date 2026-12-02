@@ -88,7 +88,7 @@ function cloudRoot(){return workspaceIsCompany()?'companies/'+activeWorkspace.id
 function sharedDataPath(){return workspaceIsCompany()?'companies/'+activeWorkspace.id+'/catalog':'shared';}
 function workspaceCanEdit(kind){
  if(!workspaceIsCompany())return !!window.VD_ACCESS?.owner;
- return activeWorkspace.role==='owner'||activeWorkspace.role==='planner';
+ const roles=activeWorkspace.roles||[activeWorkspace.role];return roles.includes('owner')||roles.includes('planner');
 }
 async function readCompanyMemberships(user){
  let ids;
@@ -102,7 +102,8 @@ async function readCompanyMemberships(user){
     database.ref('companies/'+id+'/meta').once('value')]);
    const member=m.val(),meta=c.val();
    if(member?.status==='active'&&meta?.status==='active'&&meta?.name){
-    list.push({type:'company',id,name:String(meta.name),role:member.role,permissions:member.permissions||{},driverNumber:member.driverNumber||''});
+    const assigned=Array.isArray(member.roles)?member.roles:Object.keys(member.roles||{}).filter(x=>member.roles[x]===true);const roles=assigned.length?assigned:(member.role?[member.role]:[]);if(roles.includes('owner'))roles.splice(0,roles.length,'owner');
+    list.push({type:'company',id,name:String(meta.name),role:roles[0]||member.role||'driver',roles,permissions:member.permissions||{},driverNumber:member.driverNumber||''});
    }
   }catch(e){console.warn('[ViaDeck Workspaces] Členstvo '+id,e.message);}
  }
@@ -379,7 +380,7 @@ function launchCore(){
  if(sessionActive)return;sessionActive=true;
  const core=$('viadeck-core');if(!core)throw Error('V súbore index.html chýba ViaDeck core (viadeck-core).');
   const script=document.createElement('script');script.textContent=core.textContent;document.body.appendChild(script);
- const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.5.4';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
+ const serviceScript=document.createElement('script');serviceScript.src='./viadeck-services.js?v=0.8.6.0';serviceScript.onerror=()=>console.error('ViaDeck Služby sa nepodarilo načítať.');document.body.appendChild(serviceScript);
  document.body.classList.remove('vd-access-locked');appRoot.hidden=true;
  const toolbar=document.createElement('div');toolbar.id='vd-account-toolbar';
  const profile=headerIcon('profile','Účet vodiča');profile.title=auth.currentUser?.email||'Účet';profile.onclick=showProfile;toolbar.append(profile);
@@ -387,10 +388,10 @@ function launchCore(){
  const actions=document.querySelector('.wrap > header .head-actions');
  if(actions)actions.prepend(toolbar);else document.querySelector('.wrap > header')?.append(toolbar);
  installSharedEditorSave();
- document.title='ViaDeck · 0.8.5.4'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
+ document.title='ViaDeck · 0.8.6.0'+(workspaceIsCompany()?' · '+activeWorkspace.name:'');
  handleAdminStopLink();
- const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.5.4';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
- const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.5.5';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
+ const channelScript=document.createElement('script');channelScript.src='./viadeck-panel-channel.js?v=0.8.6.0';channelScript.onerror=()=>console.error('[ViaDeck] Panel channel script missing');document.body.appendChild(channelScript);
+ const companyScript=document.createElement('script');companyScript.src='./viadeck-company-nav.js?v=0.8.6.0';companyScript.onerror=()=>console.error('[ViaDeck] Company modul sa nenačítal.');document.body.appendChild(companyScript);
 }
 async function proceed(user){
  if(!isGoogle(user)){ui('Nepodporované prihlásenie','ViaDeck vyžaduje overený Google účet.',[{label:'Odhlásiť sa',run:googleSignOut}]);return;}

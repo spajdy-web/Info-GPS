@@ -2,8 +2,8 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.5.4 BETA</title>
-<link rel="stylesheet" href="./viadeck-companies.css?v=0.8.5.4">
+<meta name="theme-color" content="#07141e"><title>ViaDeck · Spoločnosti · 0.8.6.0 BETA</title>
+<link rel="stylesheet" href="./viadeck-companies.css?v=0.8.6.0">
 </head>
 <body>
 <header class="app-header">
@@ -68,7 +68,7 @@
 <dialog id="memberDialog" class="modal" aria-labelledby="memberTitle"><form id="memberForm">
   <div class="modal-head"><h2 id="memberTitle">Pridať osobu</h2><button class="icon-close" type="button" data-close="memberDialog" aria-label="Zavrieť">×</button></div>
   <label>Google e-mail<input id="memberEmail" type="email" maxlength="180" required placeholder="vodic@gmail.com"></label>
-  <label>Rola<select id="inviteRole"><option value="driver">Vodič</option><option value="planner">Plánovač</option><option value="dispatcher">Dispečer</option><option value="owner">Vlastník</option></select></label>
+  <fieldset id="inviteRoles" style="border:1px solid #33586d;border-radius:10px;padding:10px;margin:12px 0"><legend>Právomoci</legend><label><input type="checkbox" name="inviteRole" value="driver" checked> Vodič</label><label><input type="checkbox" name="inviteRole" value="planner"> Plánovač</label><label><input type="checkbox" name="inviteRole" value="dispatcher"> Dispečer</label><label><input type="checkbox" name="inviteRole" value="owner"> Vlastník (samostatne)</label></fieldset>
   <p class="muted small">Vodič má k firemným zastávkam, trasám a službám prístup iba na čítanie. Pozvánka platí 7 dní.</p>
   <div class="actions modal-actions"><button id="memberSubmit" class="primary" type="submit">Vytvoriť pozvánku</button><button class="secondary" type="button" data-close="memberDialog">Zrušiť</button></div>
   <div id="memberResult" class="result" role="status"></div>
@@ -81,6 +81,6 @@
   <p class="muted small">Import vytvorí novú spoločnosť s novým ID a jej knižnicu. Staré členstvá sa neprenášajú.</p>
   <div class="actions modal-actions"><button class="primary" id="importSubmit" type="submit">Importovať</button><button class="secondary" type="button" data-close="importDialog">Zrušiť</button></div><div id="importResult" class="result"></div>
 </form></dialog>
-<script src="./viadeck-members.js?v=0.8.5.4"></script>
-<script src="./viadeck-companies.js?v=0.8.5.4"></script>
+<script src="./viadeck-members.js?v=0.8.6.0"></script>
+<script src="./viadeck-companies.js?v=0.8.6.0"></script>
 </body></html>

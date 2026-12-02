@@ -6,10 +6,11 @@ const dbTime=()=>window.firebase.database.ServerValue.TIMESTAMP;
 const validEmail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(x||''))&&x.length<=180;
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const six=()=>{const x=new Uint32Array(1);crypto.getRandomValues(x);return String(100000+x[0]%900000);};
-const isOwner=m=>m?.role==='owner'||Array.isArray(m?.roles)&&m.roles.includes('owner');
-const hasRole=(m,role)=>m?.role===role||Array.isArray(m?.roles)&&m.roles.includes(role);
+const memberRoles=m=>{const values=Array.isArray(m?.roles)?m.roles:Object.keys(m?.roles||{}).filter(k=>m.roles[k]===true);const list=values.length?values:(m?.role?[m.role]:[]);return list.includes('owner')?['owner']:[...new Set(list.filter(r=>Object.hasOwn(roles,r)))];};
+const isOwner=m=>memberRoles(m).includes('owner');
+const hasRole=(m,role)=>memberRoles(m).includes(role);
 const roleLabel=role=>roles[role]||role||'—';
-const memberRoleLabel=m=>Array.isArray(m?.roles)?m.roles.map(roleLabel).join(' + '):roleLabel(m?.role);
+const memberRoleLabel=m=>memberRoles(m).map(roleLabel).join(' + ')||'—';
 const activeOwnerCount=members=>Object.values(members||{}).filter(m=>m?.status==='active'&&isOwner(m)).length;
 const canChangeMember=(members,uid,actorUid)=>{const m=members?.[uid];return !!m&&!(isOwner(m)&&(activeOwnerCount(members)<=1||uid===actorUid));};
 const canRemoveMember=(members,uid)=>{const m=members?.[uid];return !!m&&!(isOwner(m)&&activeOwnerCount(members)<=1);};
@@ -45,21 +46,23 @@ async function remove(db,cid,uid){const rec=await snapshot(db,cid),m=rec.members
  if(!m&&!rec.archivedMembers?.[uid])throw Error('Člen alebo archív už neexistuje.');const changes={};if(m){changes['companies/'+cid+'/members/'+uid]=null;changes['userCompanies/'+uid+'/'+cid]=null;if(m.driverNumber)changes['driverCodes/'+m.driverNumber]=null;}changes['companies/'+cid+'/archivedMembers/'+uid]=null;
  await db.ref().update(changes);return true;
 }
-function exportMember(uid,m){const obj={schema,exportedAt:new Date().toISOString(),person:{email:String(m.email||'').trim().toLowerCase(),displayName:String(m.displayName||'').slice(0,150),role:m.role||'driver'}};
+function exportMember(uid,m){const selected=memberRoles(m);const obj={schema,exportedAt:new Date().toISOString(),person:{email:String(m.email||'').trim().toLowerCase(),displayName:String(m.displayName||'').slice(0,150),role:selected[0]||'driver',roles:selected}};
  if(!validEmail(obj.person.email))throw Error('Osoba nemá platný Google e-mail.');download('ViaDeck-osoba-'+uid.slice(0,8)+'.json',obj);
 }
+function normalizeRoles(input){let selected=Array.isArray(input)?input:[input];selected=[...new Set(selected.filter(r=>Object.hasOwn(roles,r)))];if(selected.includes('owner'))selected=['owner'];if(!selected.length)throw Error('Vyber aspoň jednu právomoc.');return selected;}
+const roleMap=selected=>Object.fromEntries(selected.map(r=>[r,true]));
 async function readArchive(file){if(!file||file.size>30000)throw Error('Archív osoby má priveľkú veľkosť (maximum 30 KB).');let o;try{o=JSON.parse(await file.text());}catch{throw Error('Súbor nie je platný JSON.');}
- if(o?.schema!==schema||!o.person||!validEmail(o.person.email)||!['owner','driver','planner','dispatcher'].includes(o.person.role))throw Error('Neplatný archív osoby. Podporovaný je viadeck-person-archive-v1.');return {email:o.person.email.trim().toLowerCase(),displayName:String(o.person.displayName||'').slice(0,150),role:o.person.role};}
-async function invite(db,cid,actor,email,role){email=String(email||'').trim().toLowerCase();if(!validEmail(email))throw Error('Zadaj platný Google e-mail.');if(!['owner','driver','planner','dispatcher'].includes(role))throw Error('Neplatná rola.');const rec=await snapshot(db,cid);
+ if(o?.schema!==schema||!o.person||!validEmail(o.person.email)||!['owner','driver','planner','dispatcher'].includes(o.person.role))throw Error('Neplatný archív osoby. Podporovaný je viadeck-person-archive-v1.');const selected=normalizeRoles(o.person.roles||o.person.role);return {email:o.person.email.trim().toLowerCase(),displayName:String(o.person.displayName||'').slice(0,150),role:selected[0],roles:selected};}
+async function invite(db,cid,actor,email,roleInput){email=String(email||'').trim().toLowerCase();if(!validEmail(email))throw Error('Zadaj platný Google e-mail.');const selected=normalizeRoles(roleInput),role=selected[0];const rec=await snapshot(db,cid);
  if(available(rec)<=0)throw Error('Firma už má '+memberCount(rec)+' členov. Obráť sa na ViaDeck SuperAdmina alebo niekoho archivuj.');
  if(Object.values(rec.members||{}).some(m=>m.email?.toLowerCase()===email))throw Error('Tento účet už je členom spoločnosti.');
  const activePending=Object.entries(rec.invites||{}).filter(([id,i])=>i.status==='pending'&&i.expiresAt>Date.now()&&!Object.values(rec.members||{}).some(m=>m.inviteId===id)).map(([,i])=>i);
  const already=activePending.some(i=>i.email?.toLowerCase()===email);if(already)throw Error('Pozvánka pre tento e-mail už existuje.');
  // Pending invitations reserve room in the UI; the RTDB member write rule enforces the final member count.
  if(activePending.length>=available(rec))throw Error('Všetky voľné miesta už sú rezervované aktívnymi pozvánkami.');
- const id=token();await db.ref('companies/'+cid+'/invites/'+id).set({email,role,status:'pending',createdBy:actor,createdAt:dbTime(),expiresAt:Date.now()+7*86400000});return id;
+ const id=token();await db.ref('companies/'+cid+'/invites/'+id).set({email,role,roles:roleMap(selected),status:'pending',createdBy:actor,createdAt:dbTime(),expiresAt:Date.now()+7*86400000});return id;
 }
 function inviteUrl(cid,id){const u=new URL('./viadeck-companies.html',location.href);u.search='';u.hash='join='+cid+'.'+id;return u.href;}
-window.VD_MEMBER_TOOLS={roles,isOwner,hasRole,roleLabel,memberRoleLabel,activeOwnerCount,canChangeMember,canRemoveMember,limit,memberCount,available,genId,archive,remove,exportMember,readArchive,invite,inviteUrl};
+window.VD_MEMBER_TOOLS={roles,memberRoles,normalizeRoles,roleMap,isOwner,hasRole,roleLabel,memberRoleLabel,activeOwnerCount,canChangeMember,canRemoveMember,limit,memberCount,available,genId,archive,remove,exportMember,readArchive,invite,inviteUrl};
 })();
 

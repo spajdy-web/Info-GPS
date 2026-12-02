@@ -43,7 +43,7 @@ for(const entry of [{type:'personal',name:'Moje súkromné'},...(api.companyMemb
  const row=document.createElement('div');row.className='vd-ws-row';const b=document.createElement('button');b.type='button';b.className=key(entry)===key(ws)?'selected':'';
  const role=entry.role?({owner:'Vlastník',planner:'Plánovač',dispatcher:'Dispečer',driver:'Vodič'}[entry.role]||entry.role):'';
  b.textContent=(entry.type==='personal'?'👤 ':'🏢 ')+entry.name+(entry.id?' · '+entry.id:'')+(role?' · '+role:'');b.onclick=()=>changeWorkspace(entry);row.append(b);
- if(entry.type==='company'&&(entry.role==='owner'||entry.roles?.includes('owner')||entry.role==='planner'||entry.roles?.includes('planner'))){const a=document.createElement('a');a.className='vd-ws-gear';a.href='./index.html?workspace='+encodeURIComponent(entry.id)+(entry.role==='owner'||entry.roles?.includes('owner')?'&manageCompany=1':'&catalog=1');a.title=(entry.role==='owner'||entry.roles?.includes('owner')?'Spravovať spoločnosť ':'Firemná knižnica ')+entry.name;a.setAttribute('aria-label','Spravovať spoločnosť '+entry.name);a.innerHTML=gearSvg;a.onclick=event=>{if(window.VD_PANEL_CHANNEL?.enabled||(typeof vdLive!=='undefined'&&vdLive?.session)){event.preventDefault();alert('Pred otvorením firemnej správy ukonči vysielanie infopanela a zdieľanie Live.');return;}if(typeof currentActiveRoute==='function'&&currentActiveRoute()&&!confirm('Máš aktívnu trasu alebo službu. Otvorenie firemnej správy načíta pracovný priestor odznova. Pokračovať?'))event.preventDefault();};row.append(a);}
+ if(entry.type==='company'){const isOwner=entry.role==='owner'||entry.roles?.includes('owner'),a=document.createElement('a');a.className='vd-ws-gear';a.href='./'+(isOwner?'viadeck-company-admin.html':'viadeck-company-library.html')+'?company='+encodeURIComponent(entry.id);a.title=(isOwner?'Spravovať spoločnosť ':'Firemná knižnica ')+entry.name;a.setAttribute('aria-label',a.title);a.innerHTML=gearSvg;a.onclick=event=>{if(window.VD_PANEL_CHANNEL?.enabled||(typeof vdLive!=='undefined'&&vdLive?.session)){event.preventDefault();alert('Pred otvorením firemnej správy ukonči vysielanie infopanela a zdieľanie Live.');return;}if(typeof currentActiveRoute==='function'&&currentActiveRoute()&&!confirm('Máš aktívnu trasu alebo službu. Otvorenie firemnej správy načíta pracovný priestor odznova. Pokračovať?'))event.preventDefault();};row.append(a);}
  choices.append(row);
 }
 // Prepínanie pracovného priestoru je dostupné cez ikonu Účet → Zmeniť pracovný priestor.
@@ -54,9 +54,9 @@ function renderProfile(panel){if(!panel||panel.querySelector('#vdCompanyInProfil
 }
 window.VD_COMPANY_NAV={renderProfile,showSelector:()=>dialog.showModal()};
 if(ws.type==='company'){
- const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.5.6';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
+ const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.6.0';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
 }
 
-if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.5.6';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
+if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.6.0';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
 })();
 

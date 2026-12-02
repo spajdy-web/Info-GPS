@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07131e"><title>ViaDeck Admin · 0.7.1</title>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07131e"><title>ViaDeck Admin · 0.8.6.0</title>
 <style>
 :root{font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;background:#07131e;color:#edf9ff}*{box-sizing:border-box}body{margin:0;padding:17px 12px 50px;background:radial-gradient(ellipse at top right,#13394d,transparent 80%),#07131e}.wrap{max-width:860px;margin:auto}a{color:#75d9f2}header{display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid #31516a;padding-bottom:16px}header h1{margin:0;font-size:23px}h2{font-size:18px;margin:0 0 10px}.panel{background:#112838;border:1px solid #35586b;padding:19px;border-radius:17px;margin-top:17px}.muted{color:#a1bece}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.entry{padding:12px 0;border-bottom:1px solid #294353}.entry:last-child{border:0}input{background:#091d2c;border:1px solid #46728a;color:#effaff;font:inherit;padding:12px;border-radius:9px;width:100%;margin:8px 0}.button{text-decoration:none;display:inline-block}.button{padding:10px 12px;border:1px solid #4d96b4;border-radius:10px;background:#1d83bf;color:white;font-weight:700;cursor:pointer;margin:4px 3px 4px 0}.button.alt{background:#244153;color:#d2eefa}.button.danger{background:#6d333d;border-color:#a66575}.button:disabled{opacity:.5}small{color:#9eb9c8}.status{white-space:pre-wrap;background:#082d38;border:1px solid #36637c;border-radius:12px;padding:11px;margin-top:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.shared-stops{max-height:450px;overflow:auto}.shared-stops .entry{display:flex;align-items:center;gap:12px;justify-content:space-between}.shared-stops .entry-main{flex:1;min-width:0;overflow-wrap:anywhere}.shared-stops .entry-main small{display:block}.shared-stops .entry a{white-space:nowrap}@media(max-width:650px){.two{grid-template-columns:1fr}}
 
@@ -190,7 +190,7 @@ function renderProposals(items){const host=$('proposals');host.replaceChildren()
  }
 }
 
-/* ViaDeck 0.7.1 – owner management of published/hidden/archived routes and services */
+/* ViaDeck 0.8.6.0 – owner management of published/hidden/archived routes and services */
 function vd071SharedState(record){return record?.status==='hidden'?'hidden':record?.status==='archived'?'archived':'published';}
 function vd071ManageButtons(row,path,item,name,type){
  const actions=node('div','entry-actions'),state=vd071SharedState(item);

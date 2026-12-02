@@ -3,6 +3,7 @@
 (()=>{'use strict';
 const api=window.VD_ACCESS,ws=api?.workspace;
 if(!api?.database||ws?.type!=='company'||!/^[0-9]{6}$/.test(ws.id))return;
+const pageMode=document.body.dataset.vdPage==='library';
 const db=api.database,root='companies/'+ws.id+'/catalog';
 const canManage=!!(api.canEditCatalog?.stops&&api.canEditCatalog?.routes&&api.canEditCatalog?.services);
 const kinds={stops:'Zastávky',routes:'Trasy',services:'Služby'};
@@ -59,7 +60,10 @@ const routeHost=$('routeLibrary');if(routeHost){
 }
 // A remaining legacy call must never send a company journey into the global proposal inbox.
 api.proposeRoute=async(route)=>{if(!canManage)throw Error('Vodič nemôže publikovať firemné trasy. Môže si vytvoriť osobnú kópiu.');return window.VD_COMPANY_CATALOG.publish('routes',route);};
-if(!canManage)return; // Drivers/dispatchers can copy but never manage the company catalog.
+if(!canManage){
+ if(pageMode){const host=document.getElementById('vd-workspace-main'),panel=document.createElement('section');panel.className='card';panel.innerHTML='<div class="eyebrow">VIADECK · FIREMNÝ KATALÓG</div><h2>'+escapeHTML(ws.name)+'</h2><p class="muted">Zverejnené položky firmy sú dostupné na čítanie. Úpravy môže vykonávať vlastník alebo plánovač.</p><div class="actions" id="vdcatReadTabs"></div><div id="vdcatReadList" class="company-list"></div>';host.append(panel);let current='stops';const names={stops:'Zastávky',routes:'Trasy',services:'Služby'},data={stops:api.sharedStops||[],routes:api.sharedRoutes||[],services:api.sharedServices||[]};const tabs=panel.querySelector('#vdcatReadTabs'),list=panel.querySelector('#vdcatReadList');const draw=()=>{tabs.replaceChildren();for(const [kind,title] of Object.entries(names)){const b=document.createElement('button');b.type='button';b.textContent=title+' ('+data[kind].length+')';if(kind===current)b.className='primary';b.onclick=()=>{current=kind;draw();};tabs.append(b);}list.replaceChildren();const sorted=data[current].slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'sk'));for(const item of sorted){const row=document.createElement('article');row.className='company';const title=document.createElement('div');title.className='title';title.textContent=item.name||item.id;const detail=document.createElement('div');detail.className='detail';detail.textContent=current==='routes'?(item.steps?.length||0)+' zastávok':current==='services'?(item.items?.length||0)+' trás':'ID '+item.id;row.append(title,detail);list.append(row);}if(!sorted.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='V tejto časti zatiaľ nie sú zverejnené položky.';list.append(empty);}};draw();}
+ return; // Drivers/dispatchers can read and copy, but never manage the company catalog.
+}
 
 const css=document.createElement('style');css.textContent=`
 /* Catalog is a SIBLING of #vdco, not a descendant. This prevents inherited
@@ -87,15 +91,17 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.append(css);
 const modal=document.createElement('section');modal.id='vdcat';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Firemná knižnica');
 modal.innerHTML=`<div class="shell"><div class="heading"><div><div class="eyebrow">VIADECK · FIREMNÝ KATALÓG</div><h1 id="vdcatHeading"></h1><p class="muted">Úpravy sa týkajú iba zvolenej spoločnosti. Vodiči vidia zverejnené položky, ale nesmú ich upravovať ani mazať.</p></div><div class="heading-tools"><div id="vdcatStatus" class="status" role="status" aria-live="polite">Načítavam…</div><div class="actions"><button id="vdcatRefresh">Obnoviť</button></div></div></div><div class="tabs" id="vdcatTabs"></div><div class="grid"><div class="card"><h2 id="vdcatPublishedTitle">Firemné položky</h2><input id="vdcatPublishedFilter" type="search" placeholder="Hľadať vo firme…"><div id="vdcatPublished"></div></div><div class="card"><h2 id="vdcatPersonalTitle">Publikovať moje položky</h2><p class="muted">Publikovaním vznikne nezávislá firemná kópia. Pri trasách a službách sa podľa potreby zverejnia aj chýbajúce zastávky a podkladové trasy.</p><input id="vdcatPersonalFilter" type="search" placeholder="Hľadať v mojich údajoch…"><div id="vdcatPersonal"></div></div></div></div>`;
-document.body.append(modal);
+const pageHost=pageMode?document.getElementById('vd-workspace-main'):null;(pageHost||document.body).append(modal);
 const el=id=>modal.querySelector('#'+id);let kind='stops',records={stops:{},routes:{},services:{}},busy=false;
 const status=(msg,err=false)=>{const x=el('vdcatStatus');x.textContent=msg;x.classList.toggle('error',!!err);x.title=msg;};
 function entry(tag,text,className){const x=document.createElement(tag);x.textContent=text;if(className)x.className=className;return x;}
 function button(text,callback,cls=''){const b=entry('button',text,cls);b.type='button';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await callback();}catch(e){status(String(e?.message||e),true);}finally{b.disabled=false;}};return b;}
 function localItems(k){try{
- if(k==='stops')return (typeof customStops!=='undefined'&&Array.isArray(customStops)?customStops:[]).filter(s=>s?.id);
- if(k==='routes')return (typeof routes!=='undefined'&&Array.isArray(routes)?routes:[]).filter(r=>r?.id);
- const store=window.VD071?.exportStore?.();return Array.isArray(store?.items)?store.items.filter(s=>s?.id):[];
+ if(!pageMode){if(k==='stops')return (typeof customStops!=='undefined'&&Array.isArray(customStops)?customStops:[]).filter(s=>s?.id);if(k==='routes')return (typeof routes!=='undefined'&&Array.isArray(routes)?routes:[]).filter(r=>r?.id);const store=window.VD071?.exportStore?.();return Array.isArray(store?.items)?store.items.filter(s=>s?.id):[];}
+ const localKey='vd081:'+api.uid+':company:'+ws.id+':'+({stops:'gps-info-v02-stops',routes:'gps-info-v05-routes',services:'gps-info-v071-services'}[k]);
+ const saved=JSON.parse(localStorage.getItem(localKey)||(k==='services'?'{}':'[]'));
+ if(k==='services')return Array.isArray(saved?.items)?saved.items.filter(x=>x?.id):[];
+ return Array.isArray(saved)?saved.filter(x=>x?.id):[];
  }catch{return [];}}
 function decoded(r){try{return JSON.parse(r.json);}catch{return null;}}
 function editUrl(k,id){const u=new URL('./index.html',location.href);u.searchParams.set('workspace',ws.id);u.hash=k==='stops'?'vd-shared-edit='+encodeURIComponent(id):'vd-shared-'+(k==='services'?'service':'route')+'-edit='+encodeURIComponent(id);return u.href;}
@@ -118,7 +124,7 @@ async function deleteItem(k,id,item){if(!api.canEditCatalog?.[k])throw Error('Ne
  if(!confirm('Natrvalo zmazať FIREMNÚ '+kinds[k].toLowerCase().slice(0,-1)+' „'+nameOf(item,id)+'“ zo spoločnosti '+ws.name+'?\nSúkromné kópie zostanú nedotknuté.'))return;
  const path=root+'/'+k+'/'+id;await db.ref(path).remove();await reload();status('Firemná položka bola zmazaná. Ostatní uvidia zmenu po obnovení ViaDecku.');
 }
-async function ensureStop(id){if(records.stops?.[id])return;const stop=typeof findStop==='function'?findStop(id):null;if(!stop)throw Error('Chýba zastávka '+id+' potrebná pre publikovanie.');await api.publishCompany('stops',stop);records.stops[id]={json:JSON.stringify(stop),version:1};}
+async function ensureStop(id){if(records.stops?.[id])return;const stop=(typeof findStop==='function'?findStop(id):null)||localItems('stops').find(x=>x.id===id);if(!stop)throw Error('Chýba zastávka '+id+' potrebná pre publikovanie.');await api.publishCompany('stops',stop);records.stops[id]={json:JSON.stringify(stop),version:1};}
 async function publish(k,value){if(!api.canEditCatalog?.[k])throw Error('Nemáš právo publikovať.');
  const item=JSON.parse(JSON.stringify(value));const label=nameOf(item,item.id);
  const depStops=new Set(),depRoutes=new Map();
@@ -160,10 +166,10 @@ el('vdcatPublishedFilter').oninput=render;el('vdcatPersonalFilter').oninput=rend
 // covering only the content pane on desktop, so the existing owner sidebar stays visible.
 // Never append or move #vdcat into the owner subtree after Firebase loads.
 function attach(){return ws?.type==='company';}
-function show(){if(!attach())return;modal.classList.toggle('has-owner-sidebar',!!document.getElementById('vdco'));modal.hidden=false;void reload();}
+function show(){if(!attach())return;modal.classList.toggle('page-mode',pageMode);modal.classList.toggle('has-owner-sidebar',!pageMode&&!!document.getElementById('vdco'));modal.hidden=false;void reload();}
 function hide(){modal.hidden=true;}
 window.VD_COMPANY_CATALOG={open:show,close:hide,reload,publish,attach};
 window.dispatchEvent(new Event('vd-company-catalog-ready'));
-if(new URLSearchParams(location.search).get('catalog')==='1')setTimeout(show,200);
+if(pageMode||new URLSearchParams(location.search).get('catalog')==='1')setTimeout(show,200);
 })();
 
