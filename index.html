@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08131d">
-<meta name="description" content="ViaDeck – palubné informácie, trasy, GPS a hlásenia. Verzia 0.8.6.4 BETA">
-<title>ViaDeck · 0.8.6.4 BETA</title>
+<meta name="description" content="ViaDeck – palubné informácie, trasy, GPS a hlásenia. Verzia 0.8.6.5 BETA">
+<title>ViaDeck · 0.8.6.5 BETA</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23082640%22%2F%3E%3Cpath%20d%3D%22M9%2045Q17%2020%2048%2015%22%20fill%3D%22none%22%20stroke%3D%22%232de5ef%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2242%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2217%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 
 <style>
@@ -564,7 +564,7 @@ body.route-panel-fixed #screen-home .route-upcoming-row:nth-of-type(n+4){display
 </section>
 <section id="screen-stops" class="screen" hidden>
   <div class="page-header"><div><div class="screen-eyebrow">DATABÁZA BODOV</div><h1 class="page-title">Zastávky <span class="count-pill" id="stopsCount">36</span></h1></div><button class="btn btn-add" id="addStopBtn">+ Pridať</button></div>
-  <p class="description">Spravuj uložené zastávky, nástupištia, IDS a tarifné zóny. Zmeny sa ukladajú do tohto zariadenia.</p><div class="gtfs-import-bar"><div><strong>Celá Bratislava · oficiálne GTFS DPB</strong><small id="gtfsStatus">Pripravujem databázu. Pôvodné body zostávajú zachované.</small></div><div class="gtfs-buttons"><button type="button" class="btn secondary" id="gtfsFetchBtn">↻ Načítať DPB</button><button type="button" class="btn secondary" id="gtfsFileBtn">Importovať ZIP</button><input type="file" id="gtfsFileInput" accept=".zip,application/zip" hidden></div></div>
+  <p class="description">Spravuj uložené zastávky, nástupištia, IDS a tarifné zóny. Zmeny sa ukladajú do tohto zariadenia.</p><div class="gtfs-import-bar"><div><strong>GTFS · zastávky a nástupištia</strong><small id="gtfsStatus">Pripravujem databázu. Pôvodné body zostávajú zachované.</small></div><div class="gtfs-buttons"><button type="button" class="btn secondary" id="gtfsFetchBtn">↻ Načítať DPB</button><button type="button" class="btn secondary" id="gtfsFileBtn">↑ Importovať ZIP / stops.txt</button><button type="button" class="btn secondary" id="gtfsExportBtn">↓ Exportovať stops.txt</button><input type="file" id="gtfsFileInput" accept=".zip,.txt,application/zip,text/plain" hidden></div></div>
   <div class="stop-tools"><input id="stopSearch" type="search" autocomplete="off" placeholder="Hľadať zastávku alebo mesto" aria-label="Hľadať zastávku"><button id="stopsMapBtn" class="btn secondary small-map">◈ Mapa</button></div>
   <div class="stop-bulk-actions"><button type="button" class="btn secondary" id="selectVisibleStopsBtn">Označiť všetky nájdené</button><button type="button" class="btn secondary" id="clearStopSelectionBtn">Zrušiť výber</button><button type="button" class="btn danger" id="removeSelectedStopsBtn" disabled>Odobrať vybrané (0)</button></div>
   <div id="stopsLibrary" class="stop-library" aria-live="polite"></div><button id="moreStopsBtn" type="button" class="btn secondary" hidden style="display:block;width:100%;margin:12px 0">Zobraziť ďalšie zastávky</button>
@@ -604,7 +604,7 @@ body.route-panel-fixed #screen-home .route-upcoming-row:nth-of-type(n+4){display
     <div class="route-edit-foot"><button type="button" class="btn secondary" id="routeCancelBtn">Zrušiť</button><button type="button" class="btn" id="routeSaveBtn">Uložiť trasu</button></div>
   </div>
 </section>
-<section id="screen-settings" class="screen" hidden><div class="settings-head"><div><h1 class="page-title">Nastavenia</h1><p class="description">Zastávky a nastavenia sú uložené v tomto zariadení.</p></div><div class="settings-head-actions"><span>ViaDeck · 0.8.6.4 BETA</span><button type="button" class="settings-info-btn" id="settingsInfoOpen" aria-label="Informácie o ViaDecku" title="Informácie">i</button></div></div><details class="panel settings-accordion"><summary class="settings-summary"><span>Zastávky</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><label class="toggle"><span>Nenechať displej zaspať<br><small class="tiny">Ak to prehliadač podporuje</small></span><input type="checkbox" id="wakeToggle"></label><p class="tiny" id="wakeText">Pre fungovanie je potrebné mať stránku otvorenú.</p><div class="field"><label for="range">Vzdialenosť rozpoznania zastávky</label><select id="range"><option value="10">10 metrov</option><option value="20">20 metrov</option><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option></select><p class="range-hint">Pri rozpoznávaní na 10–30 m záleží na presnosti GPS. Pri horšom signáli nemusí byť zastávka zachytená.</p></div><div class="field"><label for="leaveDistance">Prechod na ďalšiu zastávku po prejazde</label><select id="leaveDistance"><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option><option value="125">125 metrov</option></select><p class="range-hint">Vzdialenosť od najbližšieho zaznamenaného priblíženia k označníku. Platí pre postup po trase, voľný režim aj opustenie odchodovej tabule. GPS môže mať odchýlku.</p></div></div></details>
+<section id="screen-settings" class="screen" hidden><div class="settings-head"><div><h1 class="page-title">Nastavenia</h1><p class="description">Zastávky a nastavenia sú uložené v tomto zariadení.</p></div><div class="settings-head-actions"><span>ViaDeck · 0.8.6.5 BETA</span><button type="button" class="settings-info-btn" id="settingsInfoOpen" aria-label="Informácie o ViaDecku" title="Informácie">i</button></div></div><details class="panel settings-accordion"><summary class="settings-summary"><span>Zastávky</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><label class="toggle"><span>Nenechať displej zaspať<br><small class="tiny">Ak to prehliadač podporuje</small></span><input type="checkbox" id="wakeToggle"></label><p class="tiny" id="wakeText">Pre fungovanie je potrebné mať stránku otvorenú.</p><div class="field"><label for="range">Vzdialenosť rozpoznania zastávky</label><select id="range"><option value="10">10 metrov</option><option value="20">20 metrov</option><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option></select><p class="range-hint">Pri rozpoznávaní na 10–30 m záleží na presnosti GPS. Pri horšom signáli nemusí byť zastávka zachytená.</p></div><div class="field"><label for="leaveDistance">Prechod na ďalšiu zastávku po prejazde</label><select id="leaveDistance"><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option><option value="125">125 metrov</option></select><p class="range-hint">Vzdialenosť od najbližšieho zaznamenaného priblíženia k označníku. Platí pre postup po trase, voľný režim aj opustenie odchodovej tabule. GPS môže mať odchýlku.</p></div></div></details>
 <details class="panel settings-accordion" id="soundSettings"><summary class="settings-summary"><span>Zvukové upozornenia</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents">
   <label class="toggle"><span><strong>Zvuk pri vjazde do zastávky</strong><br><small class="tiny">Jemné dvojtónové ding-dong, iba raz pri rozpoznaní zastávky</small></span><input type="checkbox" id="soundEnabled" aria-label="Zapnúť zvukové upozornenia"></label>
   <div class="sound-volume-row"><label for="soundVolume">Hlasitosť upozornenia</label><strong id="soundVolumeValue" aria-live="polite">50 %</strong></div>
@@ -622,11 +622,11 @@ body.route-panel-fixed #screen-home .route-upcoming-row:nth-of-type(n+4){display
   <div class="voice-preview-row"><button id="voiceTestNext" class="btn secondary" type="button">▶ Skúška: nasleduje</button><button id="voiceTestArrival" class="btn secondary" type="button">▶ Skúška: gong + názov</button><button id="voiceStopBtn" class="btn secondary" type="button">■ Zastaviť</button></div>
   <p class="voice-test-status" id="voiceTestStatus">Hlas vyžaduje Web Speech API a povolené prehrávanie v Chrome. Niekedy potrebuje internet podľa hlasu Androidu.</p>
 </div></details>
-<details class="panel settings-accordion"><summary class="settings-summary"><span>Panel a carousel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><div class="field"><label for="carouselInterval">Interval automatického prepínania</label><select id="carouselInterval"><option value="10">10 sekúnd</option><option value="20">20 sekúnd</option><option value="30">30 sekúnd</option></select><p class="range-hint">Zastávky, mapa a odchody sa striedajú aj pri státí v zastávke. Pred odbočením môže zostať mapa dočasne podržaná.</p></div><label class="toggle"><span><strong>Zobraziť ovládanie carouselu</strong><br><small class="tiny">Nadpis „Ďalšie zastávky / Odchody“ a ručné prepínanie. Predvolene skryté; automatické striedanie zostáva zapnuté.</small></span><input type="checkbox" id="showCarouselControls"></label><label class="toggle"><span><strong>Mapa trasy v carouseli</strong><br><small class="tiny">Automaticky striedať mapu so zastávkami a prípadnými odchodmi, ak má trasa vypočítanú geometriu.</small></span><input type="checkbox" id="carouselMapEnabled"></label><label class="toggle"><span><strong>Podržať mapu pred odbočením</strong><br><small class="tiny">Pri výraznej zmene smeru na vypočítanej ceste zostane mapa zobrazená až po prejdení odbočenia. Nie je to detektor všetkých križovatiek.</small></span><input type="checkbox" id="carouselTurnHoldEnabled"></label><div class="field"><label for="destinationDisplayStyle">Vzhľad cieľového displeja</label><select id="destinationDisplayStyle"><option value="classic">Klasický (veľký text)</option><option value="flipdot">Flip-dot (jantárové bodky)</option><option value="lcd">Bodový LCD (zelené body)</option></select><p class="range-hint">Číslo linky sa zobrazí pred cieľom, ak je v trase vyplnené. Bodový displej používa skutočne vykreslené body a funguje aj offline.</p></div></div></details><details class="panel settings-accordion"><summary class="settings-summary"><span>Databáza zastávok</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><p>Bratislavské zastávky sa dajú doplniť z oficiálneho GTFS DPB (stop_id, platform_code, zóny). Pri prvom načítaní sa archív uloží do prehliadača. Pri neúspechu môžeš získať ZIP <a href="https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data" target="_blank" rel="noopener noreferrer">z oficiálneho zdroja</a> a nahrať ho v Zastávkach. Nezadané zóny zostanú neznáme.</p><p>Predinštalované zastávky aj vlastné body môžeš upraviť v sekcii Zastávky. Zmeny zostávajú uložené v tomto prehliadači.</p><div class="actions-row"><button class="btn secondary" id="exportStopsBtn">↓ Export zálohy JSON</button><button class="btn secondary" id="importStopsBtn">↑ Import zálohy</button><input id="importStopsFile" type="file" accept=".json,application/json" hidden></div><button class="btn secondary reset-button" id="restoreDefaultsBtn">Obnoviť predvolené zastávky</button></div></details>
+<details class="panel settings-accordion"><summary class="settings-summary"><span>Panel a carousel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><div class="field"><label for="carouselInterval">Interval automatického prepínania</label><select id="carouselInterval"><option value="10">10 sekúnd</option><option value="20">20 sekúnd</option><option value="30">30 sekúnd</option></select><p class="range-hint">Zastávky, mapa a odchody sa striedajú aj pri státí v zastávke. Pred odbočením môže zostať mapa dočasne podržaná.</p></div><label class="toggle"><span><strong>Zobraziť ovládanie carouselu</strong><br><small class="tiny">Nadpis „Ďalšie zastávky / Odchody“ a ručné prepínanie. Predvolene skryté; automatické striedanie zostáva zapnuté.</small></span><input type="checkbox" id="showCarouselControls"></label><label class="toggle"><span><strong>Mapa trasy v carouseli</strong><br><small class="tiny">Automaticky striedať mapu so zastávkami a prípadnými odchodmi, ak má trasa vypočítanú geometriu.</small></span><input type="checkbox" id="carouselMapEnabled"></label><label class="toggle"><span><strong>Podržať mapu pred odbočením</strong><br><small class="tiny">Pri výraznej zmene smeru na vypočítanej ceste zostane mapa zobrazená až po prejdení odbočenia. Nie je to detektor všetkých križovatiek.</small></span><input type="checkbox" id="carouselTurnHoldEnabled"></label><div class="field"><label for="destinationDisplayStyle">Vzhľad cieľového displeja</label><select id="destinationDisplayStyle"><option value="classic">Klasický (veľký text)</option><option value="flipdot">Flip-dot (jantárové bodky)</option><option value="lcd">Bodový LCD (zelené body)</option></select><p class="range-hint">Číslo linky sa zobrazí pred cieľom, ak je v trase vyplnené. Bodový displej používa skutočne vykreslené body a funguje aj offline.</p></div></div></details><details class="panel settings-accordion"><summary class="settings-summary"><span>Databáza zastávok</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><p>Bratislavské zastávky sa dajú doplniť z oficiálneho GTFS DPB (stop_id, platform_code, zóny). Pri prvom načítaní sa archív uloží do prehliadača. Pri neúspechu môžeš získať ZIP <a href="https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data" target="_blank" rel="noopener noreferrer">z oficiálneho zdroja</a> a nahrať ho v Zastávkach. Nezadané zóny zostanú neznáme.</p><p>Predinštalované zastávky aj vlastné body môžeš upraviť v sekcii Zastávky. Zmeny zostávajú uložené v tomto prehliadači.</p><p><strong>GTFS zastávky:</strong> samostatný súbor pre zastávky a nástupištia. Načítať môžeš ZIP s <code>stops.txt</code> alebo priamo súbor <code>stops.txt</code>.</p><div class="actions-row"><button class="btn secondary" type="button" id="settingsGtfsExportBtn">↓ Exportovať GTFS stops.txt</button><button class="btn secondary" type="button" id="settingsGtfsImportBtn">↑ Importovať GTFS ZIP / stops.txt</button><input type="file" id="settingsGtfsFileInput" accept=".zip,.txt,application/zip,text/plain" hidden></div><small id="settingsGtfsStatus" class="tiny">GTFS zastávky sa ukladajú v tomto prehliadači.</small><div class="actions-row"><button class="btn secondary" id="exportStopsBtn">↓ Export zálohy JSON</button><button class="btn secondary" id="importStopsBtn">↑ Import zálohy</button><input id="importStopsFile" type="file" accept=".json,application/json" hidden></div><button class="btn secondary reset-button" id="restoreDefaultsBtn">Obnoviť predvolené zastávky</button></div></details>
 
 </section>
-<dialog id="settingsInfoDialog" class="settings-info-dialog" aria-labelledby="settingsInfoTitle"><h2 id="settingsInfoTitle">Informácie o ViaDecku</h2><p><strong>ViaDeck · 0.8.6.4 BETA</strong></p><h3>Dáta zastávok</h3><p>Zastávky Bratislavy možno načítať z oficiálneho GTFS DPB. Importované dáta sa spracúvajú v prehliadači a ukladajú v tomto zariadení.</p><h3>Mapa</h3><p>Mapové podklady poskytuje OpenFreeMap; geografické dáta pochádzajú od prispievateľov OpenStreetMap a podliehajú licencii ODbL. Mapové dlaždice potrebujú internet.</p><h3>Správanie počas jazdy</h3><p>Systém prednostne vyberá zastávky približne do ±45° od GPS smeru. Pri státí uchová posledný spoľahlivý smer. Po opustení zastávky ju krátko vynechá, aby sa nevrátila na panel. Pri neznámom smere sa zobrazujú najbližšie body podľa vzdialenosti.</p><h3>Odchodové tabule · experiment</h3><p>V sekcii Zastávky → upraviť môžeš ku konkrétnej zastávke pridať URL odchodovej tabule iMHD. Panel môže striedať ďalšie zastávky, mapu trasy a originálnu tabuľu. ViaDeck odchody automaticky nesťahuje ani ich nezobrazuje vo vlastnom dizajne.</p><div class="actions-row"><button type="button" class="btn primary" id="settingsInfoClose">Zavrieť</button></div></dialog>
-<div class="meta-footer" style="display:none"><span>ViaDeck · 0.8.6.4 BETA</span><span>Údaje: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap / ODbL</a></span></div>
+<dialog id="settingsInfoDialog" class="settings-info-dialog" aria-labelledby="settingsInfoTitle"><h2 id="settingsInfoTitle">Informácie o ViaDecku</h2><p><strong>ViaDeck · 0.8.6.5 BETA</strong></p><h3>Dáta zastávok</h3><p>Zastávky Bratislavy možno načítať z oficiálneho GTFS DPB. Importované dáta sa spracúvajú v prehliadači a ukladajú v tomto zariadení.</p><h3>Mapa</h3><p>Mapové podklady poskytuje OpenFreeMap; geografické dáta pochádzajú od prispievateľov OpenStreetMap a podliehajú licencii ODbL. Mapové dlaždice potrebujú internet.</p><h3>Správanie počas jazdy</h3><p>Systém prednostne vyberá zastávky približne do ±45° od GPS smeru. Pri státí uchová posledný spoľahlivý smer. Po opustení zastávky ju krátko vynechá, aby sa nevrátila na panel. Pri neznámom smere sa zobrazujú najbližšie body podľa vzdialenosti.</p><h3>Odchodové tabule · experiment</h3><p>V sekcii Zastávky → upraviť môžeš ku konkrétnej zastávke pridať URL odchodovej tabule iMHD. Panel môže striedať ďalšie zastávky, mapu trasy a originálnu tabuľu. ViaDeck odchody automaticky nesťahuje ani ich nezobrazuje vo vlastnom dizajne.</p><div class="actions-row"><button type="button" class="btn primary" id="settingsInfoClose">Zavrieť</button></div></dialog>
+<div class="meta-footer" style="display:none"><span>ViaDeck · 0.8.6.5 BETA</span><span>Údaje: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap / ODbL</a></span></div>
 </main>
 </div>
 <dialog id="routeInsertDialog" class="route-insert-dialog" aria-labelledby="routeInsertTitle">
@@ -2203,11 +2203,11 @@ function handleFallbackPick(event){
 // GTFS DPB – oficiálny archív CC BY 4.0. Všetko sa spracuje lokálne v Chrome.
 const OFFICIAL_GTFS='https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data';
 function updateGtfsStatus(message=''){
-  const el=$('gtfsStatus');if(!el)return;
-  if(message){el.textContent=message;return;}
-  el.textContent=importedGtfsStops.length
+  const els=[$('gtfsStatus'),$('settingsGtfsStatus')].filter(Boolean);if(!els.length)return;
+  const text=message|| (importedGtfsStops.length
     ? 'Importovaných '+importedGtfsStops.length+' skupín zastávok/nástupíšť · '+(gtfsSavedAt?new Date(gtfsSavedAt).toLocaleDateString('sk-SK'):'neznámy dátum')+' · lokálna cache'
-    : '36 pôvodných zastávok. Celú BA doplníš zo súboru GTFS DPB.';
+    : '36 pôvodných zastávok. Celú BA doplníš zo súboru GTFS DPB.');
+  for(const el of els)el.textContent=text;
 }
 function persistGtfs(){
   invalidateStops();
@@ -2256,26 +2256,28 @@ async function extractGtfsStopsZip(arrayBuffer){
   }
   throw Error('Archív neobsahuje stops.txt.');
 }
-function makeGtfsGroups(csv){
+function makeGtfsGroups(csv,{bratislavaOnly=true,minimum=80,source='GTFS DPB'}={}){
   const rows=parseCsv(csv),groups=new Map();let valid=0;
-  // Lokalita Bratislava + tarifné zóny IDS BK 100/101. Žiadne iné zóny neodhadujeme.
+  if(!rows.length||!('stop_name' in rows[0])||!('stop_lat' in rows[0])||!('stop_lon' in rows[0]))throw Error('Súbor nemá povinné stĺpce stop_name, stop_lat a stop_lon.');
+  // Oficiálny DPB import obmedzíme na Bratislavu a známe zóny. Pri samostatnom stops.txt rešpektujeme jeho celý obsah.
   for(const r of rows){
     if(r.location_type&&r.location_type!=='0')continue;
     const lat=Number(r.stop_lat),lon=Number(r.stop_lon),raw=String(r.stop_name||'').trim();
     const zone=String(r.zone_id||'').trim();
-    if(!raw||!Number.isFinite(lat)||!Number.isFinite(lon)||lat<48.04||lat>48.29||lon<16.91||lon>17.31)continue;
-    if(zone&&!zone.split(/[^0-9]+/).some(z=>z==='100'||z==='101'))continue;
-    const name=raw.replace(/^Bratislava[ ,–-]+/i,'').trim()||raw;
+    if(!raw||!Number.isFinite(lat)||!Number.isFinite(lon)||lat< -90||lat>90||lon< -180||lon>180)continue;
+    if(bratislavaOnly&&(lat<48.04||lat>48.29||lon<16.91||lon>17.31))continue;
+    if(bratislavaOnly&&zone&&!zone.split(/[^0-9]+/).some(z=>z==='100'||z==='101'))continue;
+    const name=(bratislavaOnly?raw.replace(/^Bratislava[ ,–-]+/i,'').trim():raw)||raw;
     const key=normalizeName(name);
     if(!key)continue;
     if(!groups.has(key))groups.set(key,[]);
     let cluster=groups.get(key).find(g=>hav({lat,lon},{lat:g.platforms[0][0],lon:g.platforms[0][1]})<430);
-    if(!cluster){cluster={id:'',name,city:'Bratislava',platforms:[],platformDetails:[],fares:[],source:'GTFS DPB'};groups.get(key).push(cluster);}
+    if(!cluster){cluster={id:'',name,city:bratislavaOnly?'Bratislava':String(r.stop_desc||'').trim().slice(0,70),platforms:[],platformDetails:[],fares:[],source};groups.get(key).push(cluster);}
     if(cluster.platforms.length>=26)continue;
     const sid=String(r.stop_id||'').trim(),code=String(r.platform_code||'').trim();
     if(cluster.platforms.some(p=>hav({lat,lon},{lat:p[0],lon:p[1]})<2))continue;
     cluster.platforms.push([lat,lon]);cluster.platformDetails.push({id:'gtfs:'+sid,name:code?code.slice(0,70):''});
-    if(zone){let fare=cluster.fares.find(f=>f.system==='IDS BK');if(!fare){fare={system:'IDS BK',zone};cluster.fares.push(fare);}else{
+    if(zone){const system=bratislavaOnly?'IDS BK':'GTFS';let fare=cluster.fares.find(f=>f.system===system);if(!fare){fare={system,zone};cluster.fares.push(fare);}else{
       const z=new Set(fare.zone.split('/').map(v=>v.trim()).filter(Boolean));
       for(const val of zone.split('/').map(v=>v.trim()).filter(Boolean))z.add(val);
       fare.zone=[...z].join('/');
@@ -2287,15 +2289,15 @@ function makeGtfsGroups(csv){
     const g=list[i];if(!g.platforms.length)continue;
     const slug=key.replace(/ /g,'-').slice(0,60);
     const index=list.length>1?'-'+Math.round(g.platforms[0][0]*1e4)+'-'+Math.round(g.platforms[0][1]*1e4):'';
-    g.id='dpb:'+slug+index;
-    if(!g.fares.length)g.fares=[{system:'IDS BK',zone:''}];
+    g.id=(bratislavaOnly?'dpb:':'gtfs:')+slug+index;
+    if(bratislavaOnly&&!g.fares.length)g.fares=[{system:'IDS BK',zone:''}];
     result.push(g);
   }
-  if(result.length<80)throw Error('GTFS neobsahujú dostatok zastávok Bratislavy (načítaných '+result.length+').');
+  if(result.length<minimum)throw Error(bratislavaOnly?'GTFS neobsahujú dostatok zastávok Bratislavy (načítaných '+result.length+').':'V stops.txt sa nenašla žiadna použiteľná zastávka.');
   return result;
 }
-async function importGtfsBuffer(buf){
-  const csv=await extractGtfsStopsZip(buf),newStops=makeGtfsGroups(csv);
+async function importGtfsBuffer(buf,options={}){
+  const csv=await extractGtfsStopsZip(buf),newStops=makeGtfsGroups(csv,options);
   importedGtfsStops=newStops;
   for(const st of importedGtfsStops)seedIds.add(st.id);
   gtfsSavedAt=Date.now();persistGtfs();afterStopsChange();updateGtfsStatus();
@@ -2318,10 +2320,31 @@ async function loadOfficialGtfs(){
   finally{gtfsImportBusy=false;$('gtfsFetchBtn').disabled=false;}
 }
 async function importGtfsFile(file){
-  if(!file)return;if(file.size>30000000){updateGtfsStatus('Archív ZIP je príliš veľký (limit 30 MB).');return;}
+  if(!file)return;const isTxt=/\.txt$/i.test(file.name);if(file.size>(isTxt?5000000:30000000)){updateGtfsStatus(isTxt?'Súbor stops.txt je príliš veľký (limit 5 MB).':'Archív ZIP je príliš veľký (limit 30 MB).');return;}
   updateGtfsStatus('Importujem '+file.name+'…');
-  try{const count=await importGtfsBuffer(await file.arrayBuffer());toast('Načítaných '+count+' skupín zastávok z GTFS.');}
+  try{
+    let count;
+    if(isTxt){
+      const newStops=makeGtfsGroups(await file.text(),{bratislavaOnly:false,minimum:1,source:'GTFS'});
+      importedGtfsStops=newStops;for(const st of importedGtfsStops)seedIds.add(st.id);gtfsSavedAt=Date.now();persistGtfs();afterStopsChange();updateGtfsStatus();count=newStops.length;
+    }else count=await importGtfsBuffer(await file.arrayBuffer(),{bratislavaOnly:false,minimum:1,source:'GTFS'});
+    toast('Načítaných '+count+' skupín zastávok z GTFS.');
+  }
   catch(err){updateGtfsStatus('Import zlyhal: '+err.message);}
+}
+function gtfsCell(value){return '"'+String(value??'').replace(/"/g,'""')+'"';}
+function exportGtfsStops(){
+  const rows=[['stop_id','stop_name','stop_desc','stop_lat','stop_lon','zone_id','stop_code','location_type'].join(',')];
+  const ids=new Set();let serial=0;
+  for(const stop of allStops())for(let i=0;i<stop.platforms.length;i++){
+    const [lat,lon]=stop.platforms[i];if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+    const base=String(stop.id||'stop').replace(/[^a-zA-Z0-9_-]/g,'_')+'_p'+(i+1);let id=base;while(ids.has(id))id=base+'_'+(++serial);ids.add(id);const details=stop.platformDetails?.[i]||{};
+    const zone=baseFares(stop).find(f=>f.system==='IDS BK')?.zone||'';
+    rows.push([id,stop.name,stop.city||'',lat,lon,zone,details.name||'',0].map(gtfsCell).join(','));
+  }
+  const blob=new Blob(['\ufeff'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='ViaDeck-stops.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast('Exportované GTFS stops.txt: '+Math.max(0,rows.length-1)+' nástupíšť.');
 }
 function backupStops(){
   const payload={format:'GPSInfo-stops-backup',version:1,savedAt:new Date().toISOString(),added:customStops,edited:editedStops,hidden:[...hiddenStops],gtfsImported:importedGtfsStops,gtfsSavedAt,routes,voiceLibrary,destinations:vdDestinations,services:window.VD071?.exportStore?.()};
@@ -2766,6 +2789,10 @@ function init(){
   $('gtfsFetchBtn').addEventListener('click',loadOfficialGtfs);
   $('gtfsFileBtn').addEventListener('click',()=>$('gtfsFileInput').click());
   $('gtfsFileInput').addEventListener('change',async e=>{await importGtfsFile(e.target.files?.[0]);e.target.value='';});
+  $('gtfsExportBtn').addEventListener('click',exportGtfsStops);
+  $('settingsGtfsExportBtn').addEventListener('click',exportGtfsStops);
+  $('settingsGtfsImportBtn').addEventListener('click',()=>$('settingsGtfsFileInput').click());
+  $('settingsGtfsFileInput').addEventListener('change',async e=>{await importGtfsFile(e.target.files?.[0]);e.target.value='';});
   $('addStopBtn').addEventListener('click',()=>openStopEditor());
   $('stopEditorForm').addEventListener('submit',saveStopEditor);$('editorStopSpeechTest').addEventListener('click',()=>sayNow($('editorStopSpeech').value.trim()||$('editorStopName').value.trim(),{force:true}));
   $('addPlatformBtn').addEventListener('click',()=>addPlatformFields());$('addFareBtn').addEventListener('click',()=>addFareFields('', ''));
@@ -2923,5 +2950,5 @@ function vdInit070(){
 }
 init();vdInit070();
 </script>
-<script src="./viadeck-access.js?v=0.8.6.4"></script>
+<script src="./viadeck-access.js?v=0.8.6.5"></script>
 </body></html>
