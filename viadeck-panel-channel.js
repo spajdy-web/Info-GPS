@@ -13,11 +13,25 @@ const SERVER=window.firebase.database.ServerValue.TIMESTAMP;
 const TTL=12*3600*1000,HEARTBEAT=15000;
 const ID_PATTERN=/^[0-9a-f]{32}$/;
 let id='',ref=null,online=false,initializing=false,writing=false,pending=false,lastSig='',lastWrite=0,wasIdle=null,staticSig='',revision=0;
-let qrSignature='',qrPending=false,recovering=false;
+let qrSignature='',qrPending=false,recovering=false,driverCode='',driverCodeError='',driverCodeRef=null;
 function info(msg){$('vdChannelStatus').textContent=msg;}
 function safeId(){try{const x=localStorage.getItem(KEY);return ID_PATTERN.test(x||'')?x:'';}catch{return '';}}
 function setId(x){try{if(x)localStorage.setItem(KEY,x);else localStorage.removeItem(KEY);}catch{}}
 function newId(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');}
+function assignedDriverCode(){const value=String(access.workspace?.driverNumber||'');return /^\d{6}$/.test(value)?value:'';}
+async function bindDriverCode(sessionId){
+ driverCode=assignedDriverCode();driverCodeError='';driverCodeRef=null;
+ if(!driverCode)return;
+ const pointer=db.ref('driverPanelSessions/'+driverCode);
+ try{await pointer.set({sessionId});driverCodeRef=pointer;}
+ catch(e){driverCodeError=e?.message||String(e);console.warn('[ViaDeck Panel] Priradenie čísla vodiča zlyhalo:',driverCodeError);}
+}
+async function unbindDriverCode(sessionId){
+ if(!driverCodeRef)return;
+ try{const snap=await driverCodeRef.once('value');if(snap.val()?.sessionId===sessionId)await driverCodeRef.remove();}
+ catch(e){console.warn('[ViaDeck Panel] Číslo vodiča sa nepodarilo odpojiť:',e?.message||e);}
+ driverCodeRef=null;
+}
 function href(){if(!id)return '';const u=new URL('./panel.html?v=0.7.2',document.baseURI);u.hash='s='+id;return u.href;}
 function updateUI(){
  const active=!!id,connected=active&&online&&lastWrite>0;
@@ -31,7 +45,9 @@ function updateUI(){
  if(!active)info('Vysielanie je vypnuté. Displej nemá aktívny kanál.');
  else if(!online)info('Kanál je pripravený. Čakám na pripojenie k serveru…');
  else if(!lastWrite)info('Pripájam vysielanie…');
- else info('Vysielanie aktívne. Displej sa sám prepína medzi jazdou a pohotovostným režimom.');
+ else if(driverCodeError)info('Vysielanie aktívne, ale kód vodiča '+driverCode+' sa nepodarilo pripojiť: '+driverCodeError+'. Odkaz a QR fungujú.');
+ else if(driverCode)info('Vysielanie aktívne. Panel sa môže pripojiť číslom vodiča '+driverCode+' alebo odkazom/QR.');
+ else info('Vysielanie aktívne cez odkaz/QR. V tomto pracovnom priestore nie je pridelené číslo vodiča.');
  if(active&&$('vdChannelDialog')?.open)void drawQr();
 }
 function insertUI(){
@@ -131,6 +147,7 @@ async function activate(channelId,create=false){
    await target.set({ownerUid:owner,status:'live',mode:'standby',createdAt:SERVER,updatedAt:SERVER,expiresAt:Date.now()+TTL,public:{v:2,standby:true}});
   }
   id=channelId;ref=target;lastWrite=0;lastSig='';wasIdle=null;staticSig='';revision++;setId(channelId);updateUI();
+  await bindDriverCode(channelId);
   await publish(true);
  }catch(e){console.warn('[ViaDeck Panel] Aktivácia',e);if(create){id='';ref=null;setId(previousSaved===channelId?previousSaved:'');}info('Kanál sa nepodarilo spustiť: '+(e?.message||e));}
  finally{initializing=false;button.disabled=false;updateUI();}
@@ -139,7 +156,8 @@ async function start(){if(id||initializing)return;await activate(newId(),true);}
 async function stop(){
  if(!id||initializing)return;
  if(!confirm('Vypnúť vysielanie pre vozidlový displej? Súčasný odkaz prestane fungovať.'))return;
- const old=ref,token=++revision;id='';ref=null;lastSig='';lastWrite=0;wasIdle=null;staticSig='';qrSignature='';setId('');$('vdChannelQr').replaceChildren();updateUI();
+ const old=ref,oldId=id,token=++revision;id='';ref=null;lastSig='';lastWrite=0;wasIdle=null;staticSig='';qrSignature='';setId('');$('vdChannelQr').replaceChildren();updateUI();
+ await unbindDriverCode(oldId);driverCode='';driverCodeError='';
  try{if(old)await old.update({status:'stopped',updatedAt:SERVER,public:{message:'Vysielanie pre displej ukončené'}});}catch(e){info('Lokálne vypnuté, server nepotvrdil ukončenie: '+(e?.message||e));}
 }
 async function recover(){
