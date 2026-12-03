@@ -87,7 +87,7 @@ $('vdcoInviteForm').onsubmit=async e=>{e.preventDefault();const submit=e.submitt
  const id=await tools().invite(db,cid,uid,email,roles);showInvitation($('vdcoInviteResult'),id);report('Pozvánka pre '+email+' vytvorená. Platí 7 dní.');
  }catch(err){report('Pozvánka zlyhala. '+err.message,true);}finally{submit.disabled=false;}};
 // Load shared member lifecycle actions; no extra header controls.
-const helper=document.createElement('script');helper.src='./viadeck-members.js?v=0.8.6.2';helper.onload=()=>{void refresh();if(!pageMode)setTimeout(openDefaultCatalog,200);};helper.onerror=()=>report('Nepodarilo sa načítať modul správy členov.',true);document.body.append(helper);
+const helper=document.createElement('script');helper.src='./viadeck-members.js?v=0.8.6.3';helper.onload=()=>{void refresh();if(!pageMode)setTimeout(openDefaultCatalog,200);};helper.onerror=()=>report('Nepodarilo sa načítať modul správy členov.',true);document.body.append(helper);
 function openDefaultCatalog(){if(window.VD_COMPANY_CATALOG?.open)window.VD_COMPANY_CATALOG.open();}
 if(!pageMode)window.addEventListener('vd-company-catalog-ready',openDefaultCatalog,{once:true});
 })();
