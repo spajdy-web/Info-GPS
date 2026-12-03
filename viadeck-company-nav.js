@@ -57,6 +57,6 @@ if(ws.type==='company'){
  const script=document.createElement('script');script.src='./viadeck-company-catalog.js?v=0.8.6.3';script.onerror=()=>console.error('[ViaDeck] Firemná knižnica sa nenačítala.');document.body.append(script);
 }
 
-if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.6.3';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
+if(ws.type==='company'&&new URLSearchParams(location.search).get('manageCompany')==='1'){const adminScript=document.createElement('script');adminScript.src='./viadeck-company-owner-admin.js?v=0.8.6.7';adminScript.onerror=()=>console.error('[ViaDeck] Firemná administrácia sa nenačítala.');document.body.append(adminScript);}
 })();
 

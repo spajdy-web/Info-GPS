@@ -92,7 +92,9 @@ async function displayInvitation(cid,id){if(!S.user)throw Error('Najprv sa prihl
 async function acceptInvitation(){const inv=S.invitation;if(!inv||!S.user)throw Error('Chýba pozvánka.');const {cid,id,data}=inv;if(data.expiresAt<=Date.now())throw Error('Pozvánka vypršala.');
  const selected=manageTools().memberRoles({role:data.role,roles:data.roles}),member={email:S.user.email,displayName:(S.user.displayName||S.user.email).slice(0,150),role:selected[0]||data.role,roles:manageTools().roleMap(selected),status:'active',inviteId:id,permissions:{stops:false,routes:false,services:false},createdAt:firebaseTime()};
  await ref('companies/'+cid+'/members/'+S.user.uid).set(member);try{await ref('userCompanies/'+S.user.uid+'/'+cid).set(true);}catch(e){throw Error('Členstvo sa vytvorilo, ale index spoločnosti sa neuložil: '+e.message);}
- location.hash='';S.invitation=null;$('joinbox').hidden=true;await refresh();status('Pozvánka prijatá. Teraz môžeš vstúpiť do spoločnosti podľa svojej roly.','ok');}
+ location.hash='';S.invitation=null;$('joinbox').hidden=true;
+ try{await ref('companies/'+cid+'/invites/'+id).update({status:'accepted',acceptedBy:S.user.uid,acceptedAt:firebaseTime()});}catch(e){console.warn('[ViaDeck] Členstvo je aktívne, stav pozvánky sa nepodarilo aktualizovať:',e?.message||e);}
+ await refresh();status('Pozvánka bola prevzatá. Teraz môžeš vstúpiť do spoločnosti podľa svojej roly.','ok');}
 async function showManage(cid,mode){const mem=S.memberships.find(x=>x.id===cid)?.member;
  if(mode==='owner'&&!memberIsOwner(mem))throw Error('Správu spoločnosti môže otvoriť iba jej vlastník.');if(mode==='superadmin'&&!S.superadmin)throw Error('Nemáš oprávnenie Superadmin.');
  const meta=mode==='superadmin'?S.all[cid]?.meta:(S.memberships.find(x=>x.id===cid)?.meta);
