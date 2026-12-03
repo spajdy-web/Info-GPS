@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08131d">
-<meta name="description" content="ViaDeck – palubné informácie, trasy, GPS a hlásenia. Verzia 0.8.6.5 BETA">
-<title>ViaDeck · 0.8.6.5 BETA</title>
+<meta name="description" content="ViaDeck – palubné informácie, trasy, GPS a hlásenia. Verzia 0.8.6.9 BETA">
+<title>ViaDeck · 0.8.6.9 BETA</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23082640%22%2F%3E%3Cpath%20d%3D%22M9%2045Q17%2020%2048%2015%22%20fill%3D%22none%22%20stroke%3D%22%232de5ef%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2242%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2217%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 
 <style>
@@ -604,7 +604,7 @@ body.route-panel-fixed #screen-home .route-upcoming-row:nth-of-type(n+4){display
     <div class="route-edit-foot"><button type="button" class="btn secondary" id="routeCancelBtn">Zrušiť</button><button type="button" class="btn" id="routeSaveBtn">Uložiť trasu</button></div>
   </div>
 </section>
-<section id="screen-settings" class="screen" hidden><div class="settings-head"><div><h1 class="page-title">Nastavenia</h1><p class="description">Zastávky a nastavenia sú uložené v tomto zariadení.</p></div><div class="settings-head-actions"><span>ViaDeck · 0.8.6.5 BETA</span><button type="button" class="settings-info-btn" id="settingsInfoOpen" aria-label="Informácie o ViaDecku" title="Informácie">i</button></div></div><details class="panel settings-accordion"><summary class="settings-summary"><span>Zastávky</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><label class="toggle"><span>Nenechať displej zaspať<br><small class="tiny">Ak to prehliadač podporuje</small></span><input type="checkbox" id="wakeToggle"></label><p class="tiny" id="wakeText">Pre fungovanie je potrebné mať stránku otvorenú.</p><div class="field"><label for="range">Vzdialenosť rozpoznania zastávky</label><select id="range"><option value="10">10 metrov</option><option value="20">20 metrov</option><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option></select><p class="range-hint">Pri rozpoznávaní na 10–30 m záleží na presnosti GPS. Pri horšom signáli nemusí byť zastávka zachytená.</p></div><div class="field"><label for="leaveDistance">Prechod na ďalšiu zastávku po prejazde</label><select id="leaveDistance"><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option><option value="125">125 metrov</option></select><p class="range-hint">Vzdialenosť od najbližšieho zaznamenaného priblíženia k označníku. Platí pre postup po trase, voľný režim aj opustenie odchodovej tabule. GPS môže mať odchýlku.</p></div></div></details>
+<section id="screen-settings" class="screen" hidden><div class="settings-head"><div><h1 class="page-title">Nastavenia</h1><p class="description">Zastávky a nastavenia sú uložené v tomto zariadení.</p></div><div class="settings-head-actions"><span>ViaDeck · 0.8.6.9 BETA</span><button type="button" class="settings-info-btn" id="settingsInfoOpen" aria-label="Informácie o ViaDecku" title="Informácie">i</button></div></div><details class="panel settings-accordion"><summary class="settings-summary"><span>Zastávky</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><label class="toggle"><span>Nenechať displej zaspať<br><small class="tiny">Ak to prehliadač podporuje</small></span><input type="checkbox" id="wakeToggle"></label><p class="tiny" id="wakeText">Pre fungovanie je potrebné mať stránku otvorenú.</p><div class="field"><label for="range">Vzdialenosť rozpoznania zastávky</label><select id="range"><option value="10">10 metrov</option><option value="20">20 metrov</option><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option></select><p class="range-hint">Pri rozpoznávaní na 10–30 m záleží na presnosti GPS. Pri horšom signáli nemusí byť zastávka zachytená.</p></div><div class="field"><label for="leaveDistance">Prechod na ďalšiu zastávku po prejazde</label><select id="leaveDistance"><option value="30">30 metrov</option><option value="50">50 metrov</option><option value="75">75 metrov</option><option value="100">100 metrov</option><option value="125">125 metrov</option></select><p class="range-hint">Vzdialenosť od najbližšieho zaznamenaného priblíženia k označníku. Platí pre postup po trase, voľný režim aj opustenie odchodovej tabule. GPS môže mať odchýlku.</p></div></div></details>
 <details class="panel settings-accordion" id="soundSettings"><summary class="settings-summary"><span>Zvukové upozornenia</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents">
   <label class="toggle"><span><strong>Zvuk pri vjazde do zastávky</strong><br><small class="tiny">Jemné dvojtónové ding-dong, iba raz pri rozpoznaní zastávky</small></span><input type="checkbox" id="soundEnabled" aria-label="Zapnúť zvukové upozornenia"></label>
   <div class="sound-volume-row"><label for="soundVolume">Hlasitosť upozornenia</label><strong id="soundVolumeValue" aria-live="polite">50 %</strong></div>
@@ -625,8 +625,8 @@ body.route-panel-fixed #screen-home .route-upcoming-row:nth-of-type(n+4){display
 <details class="panel settings-accordion"><summary class="settings-summary"><span>Panel a carousel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><div class="field"><label for="carouselInterval">Interval automatického prepínania</label><select id="carouselInterval"><option value="10">10 sekúnd</option><option value="20">20 sekúnd</option><option value="30">30 sekúnd</option></select><p class="range-hint">Zastávky, mapa a odchody sa striedajú aj pri státí v zastávke. Pred odbočením môže zostať mapa dočasne podržaná.</p></div><label class="toggle"><span><strong>Zobraziť ovládanie carouselu</strong><br><small class="tiny">Nadpis „Ďalšie zastávky / Odchody“ a ručné prepínanie. Predvolene skryté; automatické striedanie zostáva zapnuté.</small></span><input type="checkbox" id="showCarouselControls"></label><label class="toggle"><span><strong>Mapa trasy v carouseli</strong><br><small class="tiny">Automaticky striedať mapu so zastávkami a prípadnými odchodmi, ak má trasa vypočítanú geometriu.</small></span><input type="checkbox" id="carouselMapEnabled"></label><label class="toggle"><span><strong>Podržať mapu pred odbočením</strong><br><small class="tiny">Pri výraznej zmene smeru na vypočítanej ceste zostane mapa zobrazená až po prejdení odbočenia. Nie je to detektor všetkých križovatiek.</small></span><input type="checkbox" id="carouselTurnHoldEnabled"></label><div class="field"><label for="destinationDisplayStyle">Vzhľad cieľového displeja</label><select id="destinationDisplayStyle"><option value="classic">Klasický (veľký text)</option><option value="flipdot">Flip-dot (jantárové bodky)</option><option value="lcd">Bodový LCD (zelené body)</option></select><p class="range-hint">Číslo linky sa zobrazí pred cieľom, ak je v trase vyplnené. Bodový displej používa skutočne vykreslené body a funguje aj offline.</p></div></div></details><details class="panel settings-accordion"><summary class="settings-summary"><span>Databáza zastávok</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="settings-contents"><p>Bratislavské zastávky sa dajú doplniť z oficiálneho GTFS DPB (stop_id, platform_code, zóny). Pri prvom načítaní sa archív uloží do prehliadača. Pri neúspechu môžeš získať ZIP <a href="https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data" target="_blank" rel="noopener noreferrer">z oficiálneho zdroja</a> a nahrať ho v Zastávkach. Nezadané zóny zostanú neznáme.</p><p>Predinštalované zastávky aj vlastné body môžeš upraviť v sekcii Zastávky. Zmeny zostávajú uložené v tomto prehliadači.</p><p><strong>GTFS zastávky:</strong> samostatný súbor pre zastávky a nástupištia. Načítať môžeš ZIP s <code>stops.txt</code> alebo priamo súbor <code>stops.txt</code>.</p><div class="actions-row"><button class="btn secondary" type="button" id="settingsGtfsExportBtn">↓ Exportovať GTFS stops.txt</button><button class="btn secondary" type="button" id="settingsGtfsImportBtn">↑ Importovať GTFS ZIP / stops.txt</button><input type="file" id="settingsGtfsFileInput" accept=".zip,.txt,application/zip,text/plain" hidden></div><small id="settingsGtfsStatus" class="tiny">GTFS zastávky sa ukladajú v tomto prehliadači.</small><div class="actions-row"><button class="btn secondary" id="exportStopsBtn">↓ Export zálohy JSON</button><button class="btn secondary" id="importStopsBtn">↑ Import zálohy</button><input id="importStopsFile" type="file" accept=".json,application/json" hidden></div><button class="btn secondary reset-button" id="restoreDefaultsBtn">Obnoviť predvolené zastávky</button></div></details>
 
 </section>
-<dialog id="settingsInfoDialog" class="settings-info-dialog" aria-labelledby="settingsInfoTitle"><h2 id="settingsInfoTitle">Informácie o ViaDecku</h2><p><strong>ViaDeck · 0.8.6.5 BETA</strong></p><h3>Dáta zastávok</h3><p>Zastávky Bratislavy možno načítať z oficiálneho GTFS DPB. Importované dáta sa spracúvajú v prehliadači a ukladajú v tomto zariadení.</p><h3>Mapa</h3><p>Mapové podklady poskytuje OpenFreeMap; geografické dáta pochádzajú od prispievateľov OpenStreetMap a podliehajú licencii ODbL. Mapové dlaždice potrebujú internet.</p><h3>Správanie počas jazdy</h3><p>Systém prednostne vyberá zastávky približne do ±45° od GPS smeru. Pri státí uchová posledný spoľahlivý smer. Po opustení zastávky ju krátko vynechá, aby sa nevrátila na panel. Pri neznámom smere sa zobrazujú najbližšie body podľa vzdialenosti.</p><h3>Odchodové tabule · experiment</h3><p>V sekcii Zastávky → upraviť môžeš ku konkrétnej zastávke pridať URL odchodovej tabule iMHD. Panel môže striedať ďalšie zastávky, mapu trasy a originálnu tabuľu. ViaDeck odchody automaticky nesťahuje ani ich nezobrazuje vo vlastnom dizajne.</p><div class="actions-row"><button type="button" class="btn primary" id="settingsInfoClose">Zavrieť</button></div></dialog>
-<div class="meta-footer" style="display:none"><span>ViaDeck · 0.8.6.5 BETA</span><span>Údaje: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap / ODbL</a></span></div>
+<dialog id="settingsInfoDialog" class="settings-info-dialog" aria-labelledby="settingsInfoTitle"><h2 id="settingsInfoTitle">Informácie o ViaDecku</h2><p><strong>ViaDeck · 0.8.6.9 BETA</strong></p><h3>Dáta zastávok</h3><p>Zastávky Bratislavy možno načítať z oficiálneho GTFS DPB. Importované dáta sa spracúvajú v prehliadači a ukladajú v tomto zariadení.</p><h3>Mapa</h3><p>Mapové podklady poskytuje OpenFreeMap; geografické dáta pochádzajú od prispievateľov OpenStreetMap a podliehajú licencii ODbL. Mapové dlaždice potrebujú internet.</p><h3>Správanie počas jazdy</h3><p>Systém prednostne vyberá zastávky približne do ±45° od GPS smeru. Pri státí uchová posledný spoľahlivý smer. Po opustení zastávky ju krátko vynechá, aby sa nevrátila na panel. Pri neznámom smere sa zobrazujú najbližšie body podľa vzdialenosti.</p><h3>Odchodové tabule · experiment</h3><p>V sekcii Zastávky → upraviť môžeš ku konkrétnej zastávke pridať URL odchodovej tabule iMHD. Panel môže striedať ďalšie zastávky, mapu trasy a originálnu tabuľu. ViaDeck odchody automaticky nesťahuje ani ich nezobrazuje vo vlastnom dizajne.</p><div class="actions-row"><button type="button" class="btn primary" id="settingsInfoClose">Zavrieť</button></div></dialog>
+<div class="meta-footer" style="display:none"><span>ViaDeck · 0.8.6.9 BETA</span><span>Údaje: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap / ODbL</a></span></div>
 </main>
 </div>
 <dialog id="routeInsertDialog" class="route-insert-dialog" aria-labelledby="routeInsertTitle">
@@ -678,16 +678,17 @@ body.route-panel-fixed #screen-home .route-upcoming-row:nth-of-type(n+4){display
 
 <dialog id="vdDisplayDialog" class="stop-dialog live-share-dialog vd-display-dialog" aria-labelledby="vdDisplayTitle">
  <div class="editor-top"><div><div class="screen-eyebrow">VIADECK · DISPLEJ VOZIDLA</div><h2 id="vdDisplayTitle">Zdieľanie pre infosystém</h2></div><button type="button" class="mini-icon" id="vdDisplayClose" aria-label="Zavrieť">×</button></div>
- <p class="description">Širokouhlý panel zobrazuje linku, zastávky, časy príchodov a cieľ. Využíva tú istú živú reláciu ako zdieľanie pre diváka. Nespúšťa ďalší GPS prenos.</p>
+ <p class="description">Panelové vysielanie je samostatné. Spustí displej vozidla a pripojenie cez číslo vodiča; ViaDeck Live pre divákov môže zostať vypnutý.</p>
  <div class="vd-display-status" id="vdDisplayStatus" role="status">Spusti zdieľanie pre vygenerovanie odkazu.</div>
- <button type="button" class="btn" id="vdDisplayGenerate">Spustiť zdieľanie a vytvoriť odkaz</button>
+ <button type="button" class="btn" id="vdDisplayGenerate">Spustiť panelové vysielanie</button>
  <div class="live-share-linkbox" id="vdDisplayDetails" hidden>
   <label for="vdDisplayUrl">Odkaz na displej vozidla</label>
   <div class="live-share-linkrow"><input type="text" id="vdDisplayUrl" readonly aria-label="Odkaz na vozidlový panel"><button type="button" id="vdDisplayCopy" class="btn secondary">Kopírovať</button></div>
   <div class="live-share-actions"><button type="button" id="vdDisplayOpenViewer" class="btn secondary">Otvoriť panel</button></div>
+  <div class="live-share-actions"><button type="button" id="vdDisplayStop" class="btn secondary">Ukončiť panelové vysielanie</button></div>
   <div class="live-share-qr" id="vdDisplayQr" aria-label="QR kód vozidlového panela"></div>
  </div>
- <p class="tiny">Pri ukončení zdieľania sa odpojí divák aj vozidlový panel. V bežnom zobrazení panel nemá hlavičku, status ani posúvanie.</p>
+ <p class="tiny">Ukončenie panelového vysielania odpojí vozidlový panel. ViaDeck Live sa tým neukončí.</p>
 </dialog>
 <dialog id="liveShareDialog" class="stop-dialog live-share-dialog" aria-labelledby="liveShareTitle">
   <div class="editor-top"><div><div class="screen-eyebrow">VIADECK · REALTIME</div><h2 id="liveShareTitle">ViaDeck Live</h2></div><button type="button" class="mini-icon" id="liveShareClose" aria-label="Zavrieť">×</button></div>
@@ -1238,7 +1239,7 @@ async function routeStepJump(delta){
  if(stop&&state.voiceEnabled&&['both','next'].includes(state.voiceMode)){voiceNextSpoken.add(step.id);speakAutomatic('Nasleduje zastávka '+stopVoiceText(stop)+'.');}
  update();
 }
-function endRoute(){if(window.VD071?.beforeEndRoute?.()===false)return;if(vdLive.session)vdLiveStop(true);state.carouselTurnHold=null;activeRouteId=null;vdDestinationOverride=null;refreshActiveRouteMapLayer();activeRouteIndex=0;routeCompleted=false;activeRouteStartEpoch=null;routeLastDelayMs=0;resetVoiceRouteState();stopSpeaking();resetRouteDetection();resetStopProgress();update();toast('Jazda po trase ukončená.');}
+function endRoute(){if(window.VD071?.beforeEndRoute?.()===false)return;if(vdLive.session)vdLiveStop(true);if(vdPanel.session)vdPanelStop(true);state.carouselTurnHold=null;activeRouteId=null;vdDestinationOverride=null;refreshActiveRouteMapLayer();activeRouteIndex=0;routeCompleted=false;activeRouteStartEpoch=null;routeLastDelayMs=0;resetVoiceRouteState();stopSpeaking();resetRouteDetection();resetStopProgress();update();toast('Jazda po trase ukončená.');}
 function updateRouteProgress(){
  if(window.VD071?.isWaiting?.())return;
  const route=currentActiveRoute();if(!route||!state.position||!Number.isFinite(state.accuracy)||state.accuracy>65)return;
@@ -2560,6 +2561,8 @@ function changeDemo(dir){if(state.mode!=='demo')return;state.demoIndex=(state.de
 
 // ViaDeck Live – anonymné vlastníctvo relácie vo Firebase; nezdieľame miestne úložisko.
 const vdLive={session:null,ref:null,busy:false,lastSig:'',lastWrite:0,lastStaticSig:'',configReady:false,app:null,sharePosition:false,error:'',timer:null,driverCode:'',driverCodeRef:null};
+// Panelové vysielanie je samostatná relácia. ViaDeck Live sa zapína nezávisle.
+const vdPanel={session:null,ref:null,busy:false,lastSig:'',lastWrite:0,lastStaticSig:'',sharePosition:false,error:'',driverCode:'',driverCodeRef:null,writePromise:null};
 function liveStatusText(text,isError=false){
  const el=$('liveShareStatus');el.textContent=text;el.classList.toggle('is-error',!!isError);el.classList.toggle('is-live',!!vdLive.session&&!isError);
 }
@@ -2577,7 +2580,7 @@ function vdLiveLoadScript(url){return new Promise((resolve,reject)=>{
 });}
 async function vdLiveSetup(){
  if(vdLive.configReady)return;
- if(!window.VD_ACCESS?.app || !window.firebase?.auth)throw new Error('ViaDeck Live vyžaduje prihlásený Google účet vodiča.');
+ if(!window.VD_ACCESS?.app || !window.firebase?.auth)throw new Error('Panelové vysielanie aj ViaDeck Live vyžadujú prihlásený Google účet.');
  vdLive.app=window.VD_ACCESS.app;
  vdLive.configReady=true;
 }
@@ -2613,7 +2616,7 @@ function vdLiveRouteLegs(route){
  }
  return out;
 }
-function vdLivePublicSnapshot(){
+function vdLivePublicSnapshot(sharePosition=vdLive.sharePosition){
  const route=currentActiveRoute();if(!route)return null;
  const idx=Math.min(Math.max(activeRouteIndex,0),route.steps.length-1),times=routeSchedule(route,activeRouteStartEpoch);
  const step=route.steps[idx],stop=step?findStop(step.stopId):null,currentMeta=vdLiveStopMeta(stop,step);
@@ -2628,7 +2631,7 @@ function vdLivePublicSnapshot(){
     planned:Number.isFinite(n===route.steps.length-1?schedule?.arrival:schedule?.departure)?(n===route.steps.length-1?schedule.arrival:schedule.departure):null
    };
  });
- const point=vdLive.sharePosition&&state.mode==='gps'&&state.position&&Number.isFinite(state.accuracy)&&state.accuracy<=100
+ const point=sharePosition&&state.mode==='gps'&&state.position&&Number.isFinite(state.accuracy)&&state.accuracy<=100
    ?{lat:Number(state.position.lat.toFixed(6)),lon:Number(state.position.lon.toFixed(6)),accuracy:Math.round(state.accuracy)}:null;
  return {
   v:1,line:(window.VD071?.liveDestination?.()?.line??vdResolveDestination(route,idx,dst).line).slice(0,14),routeName:route.name.slice(0,80),direction:route.direction.slice(0,80),
@@ -2643,26 +2646,28 @@ function vdLivePublicSnapshot(){
  };
 }
 function vdLiveViewerLink(id){const u=new URL('./live.html',document.baseURI);u.hash='s='+id;return u.href;}
-async function vdLivePublish(force=false){
- if(!vdLive.session||!vdLive.ref||vdLive.busy)return;
- const payload=vdLivePublicSnapshot();if(!payload)return;
+async function vdSharePublish(share,force=false){
+ if(!share.session||!share.ref||share.busy)return;
+ const payload=vdLivePublicSnapshot(!!share.sharePosition);if(!payload)return;
  const sig=JSON.stringify(payload),now=Date.now();
- if(!force&&sig===vdLive.lastSig&&now-vdLive.lastWrite<12000)return;
- vdLive.busy=true;
+ if(!force&&sig===share.lastSig&&now-share.lastWrite<12000)return;
+ share.busy=true;
  try{
    const staticSig=JSON.stringify([payload.fullStops,payload.legs]);
    const changes={updatedAt:window.firebase.database.ServerValue.TIMESTAMP,expiresAt:Date.now()+12*3600000};
    for(const [key,value] of Object.entries(payload)){
-    if((key==='fullStops'||key==='legs')&&staticSig===vdLive.lastStaticSig)continue;
+    if((key==='fullStops'||key==='legs')&&staticSig===share.lastStaticSig)continue;
     changes['public/'+key]=value;
    }
-   const write=vdLive.ref.update(changes);
-   vdLive.writePromise=write;await write;
-   vdLive.lastSig=sig;vdLive.lastWrite=now;vdLive.lastStaticSig=staticSig;vdLive.error='';
-   if(vdLive.session&&$('liveShareDialog').open)liveStatusText('Zdieľanie aktívne · údaje sa aktualizujú počas jazdy.');
- }catch(e){vdLive.error=e.message||String(e);if($('liveShareDialog').open)liveStatusText('Nepodarilo sa odoslať údaje: '+vdLive.error,true);}
- finally{vdLive.busy=false;vdLive.writePromise=null;}
+   const write=share.ref.update(changes);
+   share.writePromise=write;await write;
+   share.lastSig=sig;share.lastWrite=now;share.lastStaticSig=staticSig;share.error='';
+   if(share===vdLive&&vdLive.session&&$('liveShareDialog').open)liveStatusText('ViaDeck Live aktívny · údaje sa aktualizujú počas jazdy.');
+ }catch(e){share.error=e.message||String(e);if(share==vdLive&&$('liveShareDialog').open)liveStatusText('Nepodarilo sa odoslať údaje: '+share.error,true);}
+ finally{share.busy=false;share.writePromise=null;}
 }
+function vdLivePublish(force=false){return vdSharePublish(vdLive,force);}
+function vdPanelPublish(force=false){return vdSharePublish(vdPanel,force);}
 async function vdLiveShowQr(url){
  const host=$('liveShareQr');host.replaceChildren();
  try{
@@ -2670,81 +2675,81 @@ async function vdLiveShowQr(url){
   if(window.QRCode&&vdLive.session)new window.QRCode(host,{text:url,width:172,height:172,colorDark:'#0b1720',colorLight:'#fff',correctLevel:window.QRCode.CorrectLevel.M});
  }catch(e){host.textContent='QR kód sa nepodarilo načítať. Odkaz môžeš skopírovať.';host.style.background='transparent';host.style.color='#f1f6ff';}
 }
-async function vdLiveStart(){
- if(!currentActiveRoute()){liveStatusText('Najprv aktivuj trasu.',true);return;}
- if(vdLive.session)return;
- const btn=$('liveShareStart');btn.disabled=true;liveStatusText('Pripájam sa k Firebase…');
+async function vdShareStart(share,{button,status,isPanel=false,sharePosition=false}={}){
+ if(!currentActiveRoute()){status?.('Najprv aktivuj trasu.',true);return;}
+ if(share.session)return;
+ if(button)button.disabled=true;status?.('Pripájam sa k Firebase…');
  try{
   await vdLiveSetup();
   const secretBytes=new Uint8Array(16);crypto.getRandomValues(secretBytes);const id=Array.from(secretBytes,b=>b.toString(16).padStart(2,'0')).join('');
   const ref=window.firebase.database(vdLive.app).ref('sessions/'+id);
   const owner=window.firebase.auth(vdLive.app).currentUser?.uid;
   if(!owner)throw new Error('Chýba anonymné prihlásenie vlastníka.');
-  vdLive.sharePosition=$('liveShareCoordinates').checked;
-  const payload=vdLivePublicSnapshot();if(!payload)throw new Error('Jazda nemá pripravené údaje.');
+  share.sharePosition=sharePosition;
+  const payload=vdLivePublicSnapshot(share.sharePosition);if(!payload)throw new Error('Jazda nemá pripravené údaje.');
   await ref.set({ownerUid:owner,status:'live',createdAt:window.firebase.database.ServerValue.TIMESTAMP,updatedAt:window.firebase.database.ServerValue.TIMESTAMP,expiresAt:Date.now()+12*3600000,public:payload});
-  vdLive.session=id;vdLive.ref=ref;vdLive.lastSig=JSON.stringify(payload);vdLive.lastStaticSig=JSON.stringify([payload.fullStops,payload.legs]);vdLive.lastWrite=Date.now();
-  vdLive.error='';const driverCode=String(window.VD_ACCESS?.workspace?.driverNumber||'');
-  vdLive.driverCode=/^\d{6}$/.test(driverCode)?driverCode:'';vdLive.driverCodeRef=null;
-  if(vdLive.driverCode){
-   const codeRef=window.firebase.database(vdLive.app).ref('driverPanelSessions/'+vdLive.driverCode);
-   try{await codeRef.set({sessionId:id});vdLive.driverCodeRef=codeRef;}
-   catch(e){vdLive.driverCode='';vdLive.error=e.message||String(e);}
+  share.session=id;share.ref=ref;share.lastSig=JSON.stringify(payload);share.lastStaticSig=JSON.stringify([payload.fullStops,payload.legs]);share.lastWrite=Date.now();share.error='';
+  if(isPanel){
+   const driverCode=String(window.VD_ACCESS?.workspace?.driverNumber||'');
+   share.driverCode=/^\d{6}$/.test(driverCode)?driverCode:'';share.driverCodeRef=null;
+   if(share.driverCode){
+    const codeRef=window.firebase.database(vdLive.app).ref('driverPanelSessions/'+share.driverCode);
+    try{await codeRef.set({sessionId:id});share.driverCodeRef=codeRef;}
+    catch(e){share.error=e.message||String(e);}
+   }
   }
-  const url=vdLiveViewerLink(id);$('liveShareUrl').value=url;
-  liveSyncControls();if(vdLive.driverCode)liveStatusText('Zdieľanie aktívne. Panel sa môže pripojiť zadaním čísla vodiča '+vdLive.driverCode+'.');else if(vdLive.error)liveStatusText('Zdieľanie aktívne, ale pripojenie cez číslo vodiča sa nepodarilo nastaviť. QR kód a odkaz fungujú ďalej.',true);else liveStatusText('Zdieľanie aktívne. Panel sa môže pripojiť odkazom alebo QR kódom.');
-  vdLiveShowQr(url);
- }catch(e){liveStatusText('Zdieľanie sa nepodarilo spustiť: '+(e.message||String(e)),true);}
- finally{btn.disabled=false;}
+  if(isPanel){vdDisplaySync();if(share.driverCode)status?.('Panelové vysielanie aktívne. Displej sa môže pripojiť číslom vodiča '+share.driverCode+'.');else if(share.error)status?.('Panel vysiela cez odkaz/QR, ale kód vodiča sa nepodarilo aktivovať: '+share.error,true);else status?.('Panelové vysielanie aktívne. Použi odkaz alebo QR kód.');}
+  else{const url=vdLiveViewerLink(id);$('liveShareUrl').value=url;liveSyncControls();status?.('ViaDeck Live aktívny. Odkaz pre divákov je pripravený.');vdLiveShowQr(url);}
+ }catch(e){status?.('Vysielanie sa nepodarilo spustiť: '+(e.message||String(e)),true);}
+ finally{if(button)button.disabled=false;}
 }
-async function vdLiveStop(fromRoute=false){
- if(!vdLive.ref)return;
- const ref=vdLive.ref,pendingWrite=vdLive.writePromise,codeRef=vdLive.driverCodeRef,sessionId=vdLive.session;vdLive.session=null;vdLive.ref=null;vdLive.lastSig='';vdLive.lastStaticSig='';vdLive.lastWrite=0;vdLive.driverCode='';vdLive.driverCodeRef=null;
- liveSyncControls();$('liveShareQr').replaceChildren();
- liveStatusText(fromRoute?'Trasa ukončená. Zdieľanie bolo zastavené.':'Zdieľanie je vypnuté.');
+function vdLiveStart(){return vdShareStart(vdLive,{button:$('liveShareStart'),status:liveStatusText,sharePosition:$('liveShareCoordinates').checked});}
+function vdPanelStart(){return vdShareStart(vdPanel,{button:$('vdDisplayGenerate'),status:(m,e=false)=>{$('vdDisplayStatus').textContent=m;$('vdDisplayStatus').classList.toggle('is-error',!!e);},isPanel:true});}
+async function vdShareStop(share,{fromRoute=false,isPanel=false}={}){
+ if(!share.ref)return;
+ const ref=share.ref,pendingWrite=share.writePromise,codeRef=share.driverCodeRef,sessionId=share.session;share.session=null;share.ref=null;share.lastSig='';share.lastStaticSig='';share.lastWrite=0;share.driverCode='';share.driverCodeRef=null;
+ if(isPanel){vdDisplaySync();if($('vdDisplayDialog').open)$('vdDisplayStatus').textContent=fromRoute?'Trasa ukončená. Panelové vysielanie sa zastavilo.':'Panelové vysielanie je vypnuté.';}
+ else{liveSyncControls();$('liveShareQr').replaceChildren();liveStatusText(fromRoute?'Trasa ukončená. ViaDeck Live sa zastavil.':'ViaDeck Live je vypnutý.');}
  if(pendingWrite)await pendingWrite.catch(()=>{});
  if(codeRef)try{const snap=await codeRef.once('value');if(snap.val()?.sessionId===sessionId)await codeRef.remove();}catch(e){console.warn('[ViaDeck Panel] Kód vodiča sa nepodarilo odpojiť:',e?.message||e);}
  try{if(pendingWrite)await pendingWrite.catch(()=>{});await ref.update({status:'stopped',updatedAt:window.firebase.database.ServerValue.TIMESTAMP,public:{message:'Zdieľanie ukončené'}});}
- catch(e){liveStatusText('Lokálne vypnuté. Server nepotvrdil ukončenie: '+(e.message||String(e)),true);}
+ catch(e){if(!isPanel)liveStatusText('Lokálne vypnuté. Server nepotvrdil ukončenie: '+(e.message||String(e)),true);}
 }
-// ViaDeck Display 0.7.1 – identická Firebase relácia, nové rozhranie pre infosystém vozidla.
+function vdLiveStop(fromRoute=false){return vdShareStop(vdLive,{fromRoute});}
+function vdPanelStop(fromRoute=false){return vdShareStop(vdPanel,{fromRoute,isPanel:true});}
+// ViaDeck Display – samostatná Firebase relácia pre vozidlový panel.
 let vdDisplayQrSession='';
-function vdDisplayUrl(){if(!vdLive.session)return '';const u=new URL('./panel.html',document.baseURI);u.hash='s='+vdLive.session;return u.href;}
+function vdDisplayUrl(){if(!vdPanel.session)return '';const u=new URL('./panel.html',document.baseURI);u.hash='s='+vdPanel.session;return u.href;}
 async function vdDisplayMakeQr(){
  const host=$('vdDisplayQr'),url=vdDisplayUrl();if(!host||!url||!$('vdDisplayDialog').open)return;
- if(vdDisplayQrSession===vdLive.session&&host.childNodes.length)return;
- host.replaceChildren();vdDisplayQrSession=vdLive.session;
+ if(vdDisplayQrSession===vdPanel.session&&host.childNodes.length)return;
+ host.replaceChildren();vdDisplayQrSession=vdPanel.session;
  try{
   if(!window.QRCode)await vdLiveLoadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
-  if(!vdLive.session||url!==vdDisplayUrl()||!$('vdDisplayDialog').open)return;
+  if(!vdPanel.session||url!==vdDisplayUrl()||!$('vdDisplayDialog').open)return;
   if(window.QRCode)new window.QRCode(host,{text:url,width:172,height:172,colorDark:'#0b1720',colorLight:'#fff',correctLevel:window.QRCode.CorrectLevel.M});
  }catch(e){host.textContent='QR kód sa nepodarilo načítať. Odkaz môžeš skopírovať.';host.style.background='transparent';host.style.color='#f1f6ff';}
 }
 function vdDisplaySync(){
  const dialog=$('vdDisplayDialog');if(!dialog)return;
- const active=!!vdLive.session;
+ const active=!!vdPanel.session;
  $('vdDisplayGenerate').hidden=active;
  $('vdDisplayDetails').hidden=!active;
  $('vdDisplayOpenBtn')?.classList.toggle('is-sharing',active);
  if(active){
   $('vdDisplayUrl').value=vdDisplayUrl();
-  $('vdDisplayStatus').textContent='Zdieľanie aktívne. Použi odkaz alebo QR kód na displeji vozidla.';
+  const status=$('vdDisplayStatus');status.textContent=vdPanel.driverCode?'Panelové vysielanie aktívne. Pripoj sa číslom vodiča '+vdPanel.driverCode+'.':vdPanel.error?'Panel vysiela cez odkaz/QR, ale kód vodiča sa nepodarilo aktivovať: '+vdPanel.error:'Panelové vysielanie aktívne. Použi odkaz alebo QR kód.';status.classList.toggle('is-error',!!vdPanel.error);
   if(dialog.open)void vdDisplayMakeQr();
  }else{
-  $('vdDisplayStatus').textContent='Pre vozidlový panel ešte nie je spustené zdieľanie.';
+  $('vdDisplayStatus').textContent='Pre vozidlový panel ešte nie je spustené vysielanie.';$('vdDisplayStatus').classList.remove('is-error');
   $('vdDisplayUrl').value='';vdDisplayQrSession='';$('vdDisplayQr').replaceChildren();
  }
 }
 function vdDisplayInit(){
  $('vdDisplayOpenBtn').addEventListener('click',()=>{if(!currentActiveRoute())return;$('vdDisplayDialog').showModal();vdDisplaySync();});
  $('vdDisplayClose').addEventListener('click',()=>$('vdDisplayDialog').close());
- $('vdDisplayGenerate').addEventListener('click',async()=>{
-  const b=$('vdDisplayGenerate');b.disabled=true;
-  $('vdDisplayStatus').textContent='Pripájam zdieľanie…';
-  try{await vdLiveStart();if(!vdLive.session)throw Error($('liveShareStatus').textContent||'Zdieľanie sa nepodarilo spustiť.');vdDisplaySync();}
-  catch(e){$('vdDisplayStatus').textContent=String(e?.message||e);}
-  finally{b.disabled=false;}
- });
+ $('vdDisplayGenerate').addEventListener('click',vdPanelStart);
+ $('vdDisplayStop').addEventListener('click',()=>vdPanelStop(false));
  $('vdDisplayCopy').addEventListener('click',async()=>{
   const field=$('vdDisplayUrl');
   try{await navigator.clipboard.writeText(field.value);toast('Odkaz na ViaDeck Display skopírovaný.');}
@@ -2763,7 +2768,7 @@ function vdLiveInit(){
  $('liveShareCoordinates').addEventListener('change',()=>{vdLive.sharePosition=$('liveShareCoordinates').checked;vdLive.lastSig='';vdLivePublish(true);});
  $('liveShareCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('liveShareUrl').value);toast('Odkaz na ViaDeck Live skopírovaný.');}catch{ $('liveShareUrl').select();document.execCommand('copy');toast('Odkaz je označený na kopírovanie.');}});
  $('liveShareOpenViewer').addEventListener('click',()=>window.open($('liveShareUrl').value,'_blank','noopener,noreferrer'));
- vdLive.timer=setInterval(()=>{if(vdLive.session)vdLivePublish(false);},2500);
+ vdLive.timer=setInterval(()=>{if(vdLive.session)vdLivePublish(false);if(vdPanel.session)vdPanelPublish(false);},2500);
  liveSyncControls();
 }
 function initSettingsAccordions(){
