@@ -2559,7 +2559,7 @@ function stopDemo(){if(state.mode==='demo'){state.mode='off';state.position=null
 function changeDemo(dir){if(state.mode!=='demo')return;state.demoIndex=(state.demoIndex+dir+SEED_STOPS.length)%SEED_STOPS.length;demoPosition();}
 
 // ViaDeck Live – anonymné vlastníctvo relácie vo Firebase; nezdieľame miestne úložisko.
-const vdLive={session:null,ref:null,busy:false,lastSig:'',lastWrite:0,lastStaticSig:'',configReady:false,app:null,sharePosition:false,error:'',timer:null};
+const vdLive={session:null,ref:null,busy:false,lastSig:'',lastWrite:0,lastStaticSig:'',configReady:false,app:null,sharePosition:false,error:'',timer:null,driverCode:'',driverCodeRef:null};
 function liveStatusText(text,isError=false){
  const el=$('liveShareStatus');el.textContent=text;el.classList.toggle('is-error',!!isError);el.classList.toggle('is-live',!!vdLive.session&&!isError);
 }
@@ -2684,17 +2684,26 @@ async function vdLiveStart(){
   const payload=vdLivePublicSnapshot();if(!payload)throw new Error('Jazda nemá pripravené údaje.');
   await ref.set({ownerUid:owner,status:'live',createdAt:window.firebase.database.ServerValue.TIMESTAMP,updatedAt:window.firebase.database.ServerValue.TIMESTAMP,expiresAt:Date.now()+12*3600000,public:payload});
   vdLive.session=id;vdLive.ref=ref;vdLive.lastSig=JSON.stringify(payload);vdLive.lastStaticSig=JSON.stringify([payload.fullStops,payload.legs]);vdLive.lastWrite=Date.now();
+  vdLive.error='';const driverCode=String(window.VD_ACCESS?.workspace?.driverNumber||'');
+  vdLive.driverCode=/^\d{6}$/.test(driverCode)?driverCode:'';vdLive.driverCodeRef=null;
+  if(vdLive.driverCode){
+   const codeRef=window.firebase.database(vdLive.app).ref('driverPanelSessions/'+vdLive.driverCode);
+   try{await codeRef.set({sessionId:id});vdLive.driverCodeRef=codeRef;}
+   catch(e){vdLive.driverCode='';vdLive.error=e.message||String(e);}
+  }
   const url=vdLiveViewerLink(id);$('liveShareUrl').value=url;
-  liveSyncControls();liveStatusText('Zdieľanie aktívne. Pošli odkaz alebo QR kód divákovi.');
+  liveSyncControls();if(vdLive.driverCode)liveStatusText('Zdieľanie aktívne. Panel sa môže pripojiť zadaním čísla vodiča '+vdLive.driverCode+'.');else if(vdLive.error)liveStatusText('Zdieľanie aktívne, ale pripojenie cez číslo vodiča sa nepodarilo nastaviť. QR kód a odkaz fungujú ďalej.',true);else liveStatusText('Zdieľanie aktívne. Panel sa môže pripojiť odkazom alebo QR kódom.');
   vdLiveShowQr(url);
  }catch(e){liveStatusText('Zdieľanie sa nepodarilo spustiť: '+(e.message||String(e)),true);}
  finally{btn.disabled=false;}
 }
 async function vdLiveStop(fromRoute=false){
  if(!vdLive.ref)return;
- const ref=vdLive.ref,pendingWrite=vdLive.writePromise;vdLive.session=null;vdLive.ref=null;vdLive.lastSig='';vdLive.lastStaticSig='';vdLive.lastWrite=0;
+ const ref=vdLive.ref,pendingWrite=vdLive.writePromise,codeRef=vdLive.driverCodeRef,sessionId=vdLive.session;vdLive.session=null;vdLive.ref=null;vdLive.lastSig='';vdLive.lastStaticSig='';vdLive.lastWrite=0;vdLive.driverCode='';vdLive.driverCodeRef=null;
  liveSyncControls();$('liveShareQr').replaceChildren();
  liveStatusText(fromRoute?'Trasa ukončená. Zdieľanie bolo zastavené.':'Zdieľanie je vypnuté.');
+ if(pendingWrite)await pendingWrite.catch(()=>{});
+ if(codeRef)try{const snap=await codeRef.once('value');if(snap.val()?.sessionId===sessionId)await codeRef.remove();}catch(e){console.warn('[ViaDeck Panel] Kód vodiča sa nepodarilo odpojiť:',e?.message||e);}
  try{if(pendingWrite)await pendingWrite.catch(()=>{});await ref.update({status:'stopped',updatedAt:window.firebase.database.ServerValue.TIMESTAMP,public:{message:'Zdieľanie ukončené'}});}
  catch(e){liveStatusText('Lokálne vypnuté. Server nepotvrdil ukončenie: '+(e.message||String(e)),true);}
 }

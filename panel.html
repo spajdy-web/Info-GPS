@@ -46,6 +46,15 @@ body{background:#070d13}
 .message-overlay{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:5vmin;background:#070d13;color:white;text-align:center}
 .message-overlay div{max-width:850px;font-size:clamp(19px,3.2vmin,44px);font-weight:670;line-height:1.4}
 .message-overlay small{display:block;color:#9fbbc9;font-size:.55em;margin-top:1.5em;font-weight:450}
+.panel-connect{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:clamp(16px,5vmin,60px);background:#070d13;color:#f5faff;text-align:center}
+.panel-connect-card{width:min(100%,560px);padding:clamp(20px,5vmin,42px);border:1px solid #285368;border-radius:20px;background:linear-gradient(145deg,#102b39,#0b1922);box-shadow:0 20px 70px #0008}
+.panel-connect h2{margin:0 0 10px;font-size:clamp(24px,5vmin,42px)}
+.panel-connect p{color:#aac5d3;font-size:clamp(14px,2.4vmin,19px);line-height:1.45;margin:0 0 22px}
+.panel-code-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.panel-code-row input{width:min(100%,300px);min-height:64px;border:1px solid #477084;border-radius:13px;background:#07141c;color:#fff;text-align:center;font-family:inherit;font-size:clamp(26px,5vmin,38px);font-weight:800;line-height:1.1;letter-spacing:.22em;padding:10px 14px}
+.panel-code-row button{min-height:64px;padding:12px 24px;border:1px solid #63cceb;border-radius:13px;background:#117aa5;color:white;font:inherit;font-size:18px;font-weight:750;cursor:pointer}
+.panel-connect-error{display:block;min-height:1.4em;margin-top:14px;color:#ffb39e;font-size:15px}
+.panel-countdown{color:#ffd47d!important;font-weight:760}
 @media (max-aspect-ratio:1/1){.display{grid-template-rows:minmax(0,29fr) minmax(0,47fr) minmax(0,24fr);gap:6px;padding:8px}.header{grid-template-columns:18% 1fr 27%;gap:5px}.line strong{font-size:clamp(23px,6vw,54px)}.current{padding:6px}.current-name{font-size:clamp(17px,3.7vw,40px)}.eta{padding:6px}.eta strong{font-size:clamp(16px,3.7vw,40px)}.eta .eta-clock{font-size:clamp(12px,2.5vw,28px)}.micro{font-size:9px}.stop-row{grid-template-columns:minmax(0,1fr) minmax(76px,28%);gap:5px}.stop-row .stop-name{font-size:clamp(11px,3vw,28px)}.stop-row .clock{font-size:clamp(11px,2.5vw,23px)}.stop-row .relative{font-size:10px}.destination{grid-template-columns:minmax(0,1fr) minmax(80px,35%);padding:8px}.destination .name{font-size:clamp(18px,3.5vw,40px)}.destination .scheduled{font-size:clamp(18px,3.5vw,36px)}.destination .predicted .value{font-size:clamp(13px,3vw,30px)}}
 @media(max-height:380px){.upcoming{padding:5px 10px}.upcoming .heading{font-size:9px;margin:0}.stop-row{padding:0 1px}.stop-row .stop-name{font-size:clamp(12px,4.5vmin,17px);line-height:1}.stop-row .clock{display:none}.stop-row .relative{font-size:clamp(12px,4vmin,15px);color:#f1f7fd}.destination{padding:5px 10px}.destination .scheduled{font-size:21px}.destination .predicted .value{font-size:18px}.destination .predicted .label{font-size:8px}.destination .timebox{gap:1px}.destination .micro{font-size:9px}}
 
@@ -68,6 +77,7 @@ body{background:#070d13}
 .vd-standby .vd-idle-clock{font-variant-numeric:tabular-nums;font-weight:780;letter-spacing:.025em;font-size:clamp(45px,14vmin,175px);line-height:1.0;color:#effbff}
 .vd-standby .vd-idle-label{font-size:clamp(10px,2.1vmin,21px);font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:#86aebf}
 @media(max-height:380px){.vd-standby{flex-direction:row;gap:5vmin}.vd-standby .vd-idle-logo{width:26vmin;height:26vmin}.vd-standby .vd-idle-brand{font-size:clamp(22px,7vmin,48px)}.vd-standby .vd-idle-clock{font-size:clamp(27px,11vmin,60px)}.vd-standby .vd-idle-label{font-size:10px}}
+@media(max-height:420px){.panel-connect-card{padding:14px}.panel-connect h2{font-size:24px;margin-bottom:4px}.panel-connect p{margin-bottom:10px}.panel-code-row input,.panel-code-row button{min-height:48px}}
 </style>
 </head>
 <body>
@@ -106,6 +116,17 @@ body{background:#070d13}
 </section>
 
 <div id="overlay" class="message-overlay"><div id="overlayText">Pripájam informačný panel…<small>Odkaz vytvoríš z aktívnej jazdy vo ViaDecku.</small></div></div>
+<section id="panelConnect" class="panel-connect" hidden aria-label="Pripojenie panela k vodičovi">
+  <div class="panel-connect-card">
+    <h2>Pripojiť panel</h2>
+    <p>Zadaj 6-miestne číslo vodiča. Panel sa pripojí k jeho aktívnemu vysielaniu.</p>
+    <form id="panelCodeForm" class="panel-code-row">
+      <input id="panelCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" aria-label="Šesťmiestne číslo vodiča" required>
+      <button id="panelCodeSubmit" type="submit">Pripojiť</button>
+    </form>
+    <small id="panelCodeError" class="panel-connect-error" role="status"></small>
+  </div>
+</section>
 <section id="vdFullscreenLaunch" class="vd-display-launch" aria-label="Spustenie informačného panela">
   <div class="vd-display-launch-inner">
     <h1>Displej vozidla</h1>
@@ -179,7 +200,8 @@ document.addEventListener('webkitfullscreenchange',()=>{
 if(isPanelFullscreen())dismissDisplayLaunch();
 else void holdDisplayAwake();
 
-let sessionData=null,receivedAt=0,serverOffset=0;
+let sessionData=null,receivedAt=0,lastSignalAt=0,serverOffset=0,db=null,sessionRef=null,sessionCallback=null,connectionTimer=null,disconnectTimer=null;
+const SIGNAL_TIMEOUT_MS=15000,DISCONNECT_GRACE_MS=60000;
 const DEMO_MODE=(new URLSearchParams(location.search)).get('demo');
 const DEMO=DEMO_MODE==='1'||DEMO_MODE==='standby';
 const clock=ms=>Number.isFinite(ms)?new Date(ms).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'}):'—:—';
@@ -233,27 +255,50 @@ function render(){
 }
 function showOverlay(message,detail=''){$('overlay').hidden=false;$('overlayText').replaceChildren(document.createTextNode(message));if(detail){const smaller=document.createElement('small');smaller.textContent=detail;$('overlayText').append(smaller);}}
 function hideOverlay(){$('overlay').hidden=true;}
+function showCodeEntry(message=''){$('panelConnect').hidden=false;$('panelCodeError').textContent=message;hideOverlay();$('vdStandby').hidden=true;document.querySelector('main.display').hidden=true;sessionData=null;}
+function stopSessionListener(){if(sessionRef&&sessionCallback)sessionRef.off('value',sessionCallback);sessionRef=null;sessionCallback=null;sessionData=null;lastSignalAt=0;disconnectTimer=null;}
+function disconnectToCode(message='') {stopSessionListener();clearTimeout(connectionTimer);showCodeEntry(message);}
 function standbyClock(){
  const now=new Date(Date.now()+serverOffset);
  $('vdStandbyClock').textContent=now.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
 }
 function update(){
  if(!sessionData)return;
- const published=Number(sessionData.updatedAt)||receivedAt;
- const age=Date.now()-published;
- if(age>45000){showOverlay('Údaje z infosystému nie sú aktuálne.','Skontroluj pripojenie vysielajúceho zariadenia.');return;}
- hideOverlay();
+ const silence=Date.now()-lastSignalAt;
+ if(silence>=SIGNAL_TIMEOUT_MS){
+  const left=Math.max(0,Math.ceil((DISCONNECT_GRACE_MS-(silence-SIGNAL_TIMEOUT_MS))/1000));
+  if(left<=0){disconnectToCode('Vysielanie sa prerušilo. Zadaj číslo vodiča a pripoj sa znova.');return;}
+  showOverlay('Neprijímam dáta.','Odpojím sa o '+left+' sek.');$('overlayText').classList.add('panel-countdown');
+ }else{$('overlayText').classList.remove('panel-countdown');hideOverlay();}
  const waiting=sessionData.mode==='standby'||sessionData.public?.standby===true;
  $('vdStandby').hidden=!waiting;
  document.querySelector('main.display').hidden=waiting;
  if(waiting)standbyClock();else render();
 }
-function onData(d){if(!d){sessionData=null;showOverlay('Jazda nie je dostupná.','Odkaz môže byť neplatný alebo relácia skončila.');return;}if(d.status==='stopped'){sessionData=null;showOverlay('Zdieľanie bolo ukončené.');return;}if(d.status!=='live'||!d.public){sessionData=null;showOverlay('Údaje o jazde nie sú dostupné.');return;}sessionData=d;receivedAt=Date.now();update();}
+function onData(d){
+ if(!d){disconnectToCode('Jazda nie je dostupná. Skontroluj číslo vodiča alebo skús neskôr.');return;}
+ if(d.status==='stopped'){disconnectToCode('Vodič ukončil vysielanie. Zadaj číslo vodiča a pripoj sa znova.');return;}
+ if(d.status!=='live'||!d.public){disconnectToCode('Údaje o jazde nie sú dostupné. Zadaj číslo vodiča a skús znova.');return;}
+ sessionData=d;receivedAt=Date.now();lastSignalAt=receivedAt;$('panelConnect').hidden=true;update();
+}
 async function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(Error('Nepodarilo sa načítať '+src));document.head.append(s);});}
+function listenToSession(id){
+ stopSessionListener();
+ sessionRef=db.ref('sessions/'+id);sessionCallback=snap=>onData(snap.val());
+ sessionRef.on('value',sessionCallback,err=>disconnectToCode('Nepodarilo sa prijímať údaje: '+String(err?.message||err)));
+}
+async function connectByCode(code){
+ const clean=String(code||'').replace(/\D/g,'').slice(0,6);
+ if(!/^\d{6}$/.test(clean))throw Error('Zadaj všetkých 6 číslic.');
+ $('panelCodeSubmit').disabled=true;$('panelCodeError').textContent='Hľadám aktívne vysielanie…';
+ try{
+  const snap=await db.ref('driverPanelSessions/'+clean).once('value'),mapping=snap.val();
+  if(!mapping?.sessionId)throw Error('Pre toto číslo sa nenašlo aktívne vysielanie.');
+  listenToSession(String(mapping.sessionId));
+ }finally{$('panelCodeSubmit').disabled=false;}
+}
 async function main(){
  if(DEMO){if(DEMO_MODE==='standby'){onData({status:'live',mode:'standby',updatedAt:Date.now(),public:{v:2,standby:true}});return;}const base=Date.now();const fake=[['Hlavná stanica',0],['Šancová',3],['Račianske mýto',6],['Trnavské mýto',10],['Zimný štadión',13],['Astronomická',18]];onData({status:'live',updatedAt:Date.now(),public:{line:'61',index:0,nextStop:'Hlavná stanica',platform:'A',destination:'Astronomická',destinationPlanned:base+18*60000,delayMs:125000,completed:false,atStop:false,fullStops:fake.map(([name,min],i)=>({number:i+1,name,arrival:base+min*60000+45000,planned:base+min*60000+45000}))}});return;}
- const id=new URLSearchParams(location.hash.slice(1)).get('s');
- if(!id||!/^[a-f0-9]{32}$/.test(id)){showOverlay('Chýba odkaz na jazdu.','Spusti trasu vo ViaDecku a otvor zdieľanie pre displej.');return;}
  try{
   if(!window.VIADECK_LIVE_CONFIG)await loadScript('./viadeck-live-config.js');
   const cfg=window.VIADECK_LIVE_CONFIG;
@@ -261,13 +306,17 @@ async function main(){
   await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
   await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js');
   const app=firebase.initializeApp(cfg,'ViaDeckPanelViewer');
-  firebase.database(app).ref('.info/serverTimeOffset').on('value',snap=>{serverOffset=Number(snap.val())||0;});
-  firebase.database(app).ref('sessions/'+id).on('value',snap=>onData(snap.val()),err=>showOverlay('Nepodarilo sa prijímať údaje.',String(err?.message||err)));
- }catch(err){showOverlay('Nepodarilo sa pripojiť panel.',String(err?.message||err));}
+  db=firebase.database(app);db.ref('.info/serverTimeOffset').on('value',snap=>{serverOffset=Number(snap.val())||0;});
+  $('panelCodeForm').addEventListener('submit',async e=>{e.preventDefault();try{await connectByCode($('panelCode').value);}catch(err){$('panelCodeError').textContent=String(err?.message||err);}});
+  const id=new URLSearchParams(location.hash.slice(1)).get('s');
+  if(id&&/^[a-f0-9]{32}$/.test(id)){listenToSession(id);return;}
+  showCodeEntry();$('panelCode').focus({preventScroll:true});
+ }catch(err){showCodeEntry('Nepodarilo sa pripojiť panel: '+String(err?.message||err));}
 }
 window.addEventListener('resize',()=>{if(sessionData)render();});
-setInterval(()=>{if(DEMO){if(sessionData){sessionData.updatedAt=Date.now();update();}return;}update();},1000);
+setInterval(()=>{if(DEMO){if(sessionData){sessionData.updatedAt=Date.now();lastSignalAt=Date.now();update();}return;}update();},1000);
 main();
 </script>
 </body>
 </html>
+
