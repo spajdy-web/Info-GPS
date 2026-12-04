@@ -8,3 +8,22 @@
 @media(max-width:850px){.vdp-grid{grid-template-columns:1fr}.vdp-map-card{min-height:46vh}.vdp-side-card{min-height:560px}.vdp-pane{max-height:none}}
 .vdp-alert{display:none;padding:9px 12px;border-radius:9px;border:1px solid #477e96;background:#103447;color:#c5edfa;font-size:12px}.vdp-alert:not(:empty){display:block}.vdp-alert[data-kind=error]{color:#ffd2d4;border-color:#a85766;background:#39212b}.vdp-alert[data-kind=ok]{color:#abf7d1;border-color:#427f65;background:#103528}
 .vdp-route-controls{display:flex;flex-direction:column;gap:3px}.vdp-route-controls .vdp-btn{min-height:26px;padding:2px 6px;font-size:11px}
+/* Planner uses the map as the workspace canvas; the common company menu stays above it. */
+body.vd-planner-active{overflow:hidden}
+.vd-planner-active #vd-workspace-layout{display:block;min-height:100dvh}
+.vd-planner-active #vd-workspace-sidebar{position:fixed;z-index:30;left:0;top:0;width:235px;height:100dvh}
+.vd-planner-active #vd-workspace-content{position:static;min-width:0;width:auto;max-width:none;margin:0;padding:0}
+.vd-planner-active #vd-workspace-access-status{display:none!important}
+.vd-planner-active #vd-planner{position:static;display:block;min-height:100dvh;margin:0;padding:0}
+.vd-planner-active .vdp-header{position:fixed;z-index:12;left:252px;right:438px;top:13px;min-height:76px;padding:12px 15px;border:1px solid #3a6174;border-radius:13px;background:#0a1a26e8;backdrop-filter:blur(8px);box-shadow:0 8px 26px #0005}
+.vd-planner-active .vdp-header h2{font-size:21px}
+.vd-planner-active .vdp-sub{font-size:11px}
+.vd-planner-active .vdp-grid{display:block;min-height:0}
+.vd-planner-active .vdp-map-card{position:fixed;z-index:1;left:235px;right:0;top:0;bottom:0;min-height:0;border:0;border-radius:0;background:#111a22}
+.vd-planner-active .vdp-map{position:absolute;inset:0}
+.vd-planner-active .vdp-side-card{position:fixed;z-index:15;top:13px;right:13px;bottom:13px;width:410px;min-height:0;border-radius:14px;box-shadow:0 12px 38px #0008;background:#0c1e2af2;backdrop-filter:blur(7px)}
+.vd-planner-active .vdp-pane{flex:1;overflow:auto;min-height:0}
+.vd-planner-active .vdp-map-hint{top:105px;left:252px}
+.vd-planner-active .vdp-map-status{bottom:12px;left:252px;right:438px;max-width:none;width:max-content}
+@media(max-width:1050px){.vd-planner-active .vdp-side-card{width:360px}.vd-planner-active .vdp-header{right:385px}.vd-planner-active .vdp-map-status{right:385px}}
+@media(max-width:850px){body.vd-planner-active{overflow:auto}.vd-planner-active #vd-workspace-sidebar{position:relative;width:auto;height:auto}.vd-planner-active #vd-workspace-content{padding:0}.vd-planner-active .vdp-map-card{left:0;top:120px;bottom:42vh}.vd-planner-active .vdp-header{left:10px;right:10px;top:112px;min-height:0;padding:9px 11px}.vd-planner-active .vdp-header h2{font-size:17px}.vd-planner-active .vdp-header .vdp-sub{display:none}.vd-planner-active .vdp-side-card{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:40vh;min-height:0}.vd-planner-active .vdp-map-hint{top:194px;left:11px}.vd-planner-active .vdp-map-status{left:11px;right:11px;bottom:calc(40vh + 18px);width:auto}.vd-planner-active .vdp-pane{max-height:none}}
