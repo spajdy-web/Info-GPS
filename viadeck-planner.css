@@ -40,3 +40,16 @@ body.vd-planner-active{overflow:hidden}
 .vdp-sun-arrow{font-size:13px;line-height:1;transform-origin:center}
 .vdp-vehicle-marker,.vdp-map-direction-marker{background:#081018;color:#fff;border-color:#e5f7ff}
 .vdp-map-direction-marker span{display:block;transform-origin:center}
+.vdp-stop-dialog{width:min(94vw,700px)}
+.vdp-stop-scroll{max-height:min(68vh,720px);overflow:auto;padding:8px 2px}
+.vdp-stop-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px}
+.vdp-stop-row{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:8px;padding:8px;border:1px solid #345365;border-radius:9px;margin:6px 0}
+.vdp-stop-platform{padding:10px;border:1px solid #345365;border-radius:10px;margin:8px 0;background:#0a1c28}
+.vdp-platform-select{display:block;width:100%;margin-top:8px}
+.vdp-item>.vdp-actions{flex-wrap:wrap;justify-content:flex-end;margin:0}
+.vdp-stop-row .vdp-label,.vdp-stop-platform .vdp-label{margin-bottom:4px}
+@media(max-width:520px){.vdp-stop-row{grid-template-columns:1fr 1fr}.vdp-stop-row>button{grid-column:1/-1}}
+.vdp-btn.danger{border-color:#9c5162;background:#482331;color:#ffe1e7}
+.vdp-stop-section-head .vdp-btn{white-space:nowrap}
+.vdp-stop-platform .vdp-actions{margin-top:7px}
+.vdp-item>.vdp-actions{grid-column:1/-1;justify-content:flex-start}
