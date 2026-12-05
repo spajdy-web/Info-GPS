@@ -28,3 +28,15 @@ body.vd-planner-active{overflow:hidden}
 @media(max-width:1050px){.vd-planner-active .vdp-side-card{width:360px}.vd-planner-active .vdp-header{right:385px}.vd-planner-active .vdp-map-status{right:385px}}
 @media(max-width:850px){body.vd-planner-active{overflow:auto}.vd-planner-active #vd-workspace-sidebar{position:relative;width:auto;height:auto}.vd-planner-active #vd-workspace-content{padding:0}.vd-planner-active .vdp-map-card{left:0;top:120px;bottom:42vh}.vd-planner-active .vdp-header{left:10px;right:10px;top:112px;min-height:0;padding:9px 11px}.vd-planner-active .vdp-header h2{font-size:17px}.vd-planner-active .vdp-header .vdp-sub{display:none}.vd-planner-active .vdp-side-card{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:40vh;min-height:0}.vd-planner-active .vdp-map-hint{top:194px;left:11px}.vd-planner-active .vdp-map-status{left:11px;right:11px;bottom:calc(40vh + 18px);width:auto}.vd-planner-active .vdp-pane{max-height:none}}
 .vdp-sun-summary small,.vdp-sun-summary span{display:block;color:#b8c5c6;font-size:10px}.vdp-sun-summary{grid-column:1/-1;padding:10px;border:1px solid #786440;border-radius:9px;background:linear-gradient(135deg,#312a1d,#102532)}.vdp-sun-summary small{color:#f4d28a}.vdp-sun-summary strong{display:block;margin:4px 0;color:#ffe1a0;font-size:13px}.vdp-sun-summary span{line-height:1.45}
+
+/* Compact, screen-sized planning markers; keep all directions anchored to their stop. */
+.vdp-item.is-active{border-color:#45d2df;box-shadow:0 0 0 1px #45d2df inset;background:rgba(38,171,193,.12)}
+.vdp-map-marker-stack,.vdp-map-direction-marker{width:26px;height:26px;display:grid;place-items:center;pointer-events:none}
+.vdp-map-marker-stack-inner{display:flex;flex-direction:column;align-items:center;gap:2px;transform:translateY(-25px)}
+.vdp-sun-marker,.vdp-vehicle-marker,.vdp-map-direction-marker{position:relative;box-sizing:border-box;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #07131b;box-shadow:0 1px 5px #0009;font:700 14px/1 system-ui,sans-serif}
+.vdp-sun-marker{background:#ffd36b;color:#382709;border-color:#fff1b8}
+.vdp-sun-marker.is-below{background:#9e8c67;color:#fff0c8;opacity:.78}
+.vdp-sun-symbol{position:absolute;right:1px;top:0;font-size:8px;line-height:1}
+.vdp-sun-arrow{font-size:13px;line-height:1;transform-origin:center}
+.vdp-vehicle-marker,.vdp-map-direction-marker{background:#081018;color:#fff;border-color:#e5f7ff}
+.vdp-map-direction-marker span{display:block;transform-origin:center}
